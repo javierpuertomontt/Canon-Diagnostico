@@ -1,0 +1,28 @@
+name: Validar y empaquetar diagnostico
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Lua 5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+      - name: Sintaxis y pruebas simuladas
+        run: |
+          luac5.1 -p CHDK/SCRIPTS/SX60DIAG.LUA
+          lua5.1 tests/mock.lua
+      - name: Preparar paquete
+        run: |
+          mkdir -p dist/CHDK/SCRIPTS
+          cp CHDK/SCRIPTS/SX60DIAG.LUA dist/CHDK/SCRIPTS/
+          cp README.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Canon-Diagnostico-SX60HS-100h
+          path: dist/
+          if-no-files-found: error
