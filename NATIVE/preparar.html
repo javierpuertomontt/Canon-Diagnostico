@@ -43,7 +43,7 @@ footer{font-size:13px;color:#47606a;margin-bottom:26px}
 <main>
 <div class="intro"><h1>Prueba de FUNC./SET</h1>
 <p>Observa cómo responde el panel rápido de Canon al mover las flechas y cambiar el dial. Esta prueba experimental aún no agrega modos ni ajustes de calidad.</p></div>
-<div class="alert" id="warning"><b>Si aparece «Error tarjeta memoria», detente.</b> Primero respalda tus fotos y la carpeta CHDK. No formatees la tarjeta. Continúa solo con una SD operativa que arranque CHDK y permita tomar, guardar y ver una foto normal sin errores.</div>
+<div class="alert" id="warning"><b>Si aparece «Error tarjeta memoria» o «0 disparos restantes», detente.</b> Primero respalda tus fotos y la carpeta CHDK. No formatees la tarjeta. Continúa solo con una SD operativa que arranque CHDK y permita tomar, guardar y ver una foto normal sin errores.</div>
 <div class="layout">
 <div class="side">
 <article>
@@ -54,7 +54,7 @@ footer{font-size:13px;color:#47606a;margin-bottom:26px}
 <button id="pick">Seleccionar CCHDK4.CFG</button>
 <p role="status" class="status" id="cfgMsg">El archivo se procesa en este navegador, sin Internet.</p></div>
 <button class="primary" id="download" disabled>Descargar paquete ZIP</button>
-<p class="note" id="zipMsg" role="status">El paquete incluye el respaldo original y una copia con el script seleccionado para un solo arranque. El navegador no escribe en tu tarjeta.</p>
+<p class="note" id="zipMsg" role="status">El paquete incluye el respaldo original y una copia con el script seleccionado para un solo arranque. El navegador no modifica la SD.</p>
 <div class="rule" id="copy">
 <h3>Copia solo dos archivos a la SD</h3>
 <p>En Windows, extrae el ZIP en el notebook. Guarda <code>RESPALDO-PC</code> allí. Entra en <code>PRUEBA</code> y copia estos archivos en orden a las mismas rutas de tu SD.</p>
@@ -71,21 +71,21 @@ footer{font-size:13px;color:#47606a;margin-bottom:26px}
 <div class="step">02 &nbsp; Cámara · 45 segundos de registro</div>
 <h2>Prueba los botones</h2>
 <p>Con batería cargada y sin USB, inserta la SD. Quita la tapa del objetivo, gira el dial a <kbd>P</kbd> y enciende con <kbd>ON/OFF</kbd>.</p>
-<p class="time">Espera a ver la escena y el aviso «FUNC 45 s». ALT puede aparecer brevemente y debe cerrarse solo. Si sigue en pantalla, no pulses nada.</p>
+<p class="time">Cuenta 12 segundos desde ON/OFF. Debes ver la escena en modo P. ALT puede aparecer brevemente y debe cerrarse solo. El aviso «FUNC 45 s» puede quedar oculto. Si ALT sigue visible o aparece un error, omite las pulsaciones.</p>
 <ol>
 <li>Pulsa una vez el botón central <kbd>FUNC./SET</kbd>. Deja un segundo entre pulsaciones.</li>
 <li>Recorre dos o tres filas con <kbd>↑</kbd> y <kbd>↓</kbd>. Busca la fila de tamaño con L, M1, M2 y S.</li>
 <li>Anota el tamaño inicial. Prueba <kbd>→</kbd> una vez. Si cambia, vuelve con <kbd>←</kbd> y comprueba que el valor original quede seleccionado. Si no ves esa fila, omite este paso.</li>
 <li>Pulsa <kbd>FUNC./SET</kbd> para cerrar el panel con el valor original. Si lo deseas, gira el dial de P a M y vuelve a P tras dos segundos.</li>
 </ol>
-<p><b>Deja la cámara quieta hasta que pase un minuto desde el aviso.</b> No uses el disparador, MENU ni el botón de vídeo. Si el aviso no aparece, espera 70 segundos desde el encendido y revisa la tarjeta.</p>
+<p><b>Al terminar, deja la cámara quieta hasta que pasen 70 segundos desde ON/OFF.</b> No uses el disparador, MENU ni el botón de vídeo. Si omitiste los pasos, espera el mismo tiempo antes de apagar.</p>
 </article>
 <article class="guide">
 <div id="restore">
 <div class="step">03 &nbsp; Notebook · Al terminar</div>
 <h2>Recupera tus ajustes</h2>
 <p>Espera a que termine la escritura, apaga la cámara y retira la SD. Desbloquéala en el lector. Busca <code>UFN001.LOG</code> o el siguiente número en la raíz de la tarjeta y cópialo al notebook.</p>
-<p><b>Aunque falte el registro,</b> restaura el <code>CCHDK4.CFG</code> de <code>RESPALDO-PC</code> en <code>CHDK</code> y elimina solo el <code>SX60FUNC.LUA</code> que agregaste. Expulsa la SD y vuelve a LOCK. El arranque único se desactiva al iniciar, pero el script puede quedar seleccionado hasta restaurar la copia.</p>
+<p><b>Aunque falte el registro,</b> restaura el <code>CCHDK4.CFG</code> de <code>RESPALDO-PC</code> en <code>CHDK</code> y elimina solo el <code>SX60FUNC.LUA</code> que agregaste. Expulsa la SD y vuelve a LOCK. CHDK intenta desactivar el arranque único al iniciar. El script puede quedar seleccionado hasta restaurar la copia.</p>
 <p class="note">Para revisar el resultado, comparte solo el .LOG nuevo. Un .TMP indica un intento incompleto. Si solo hay un .TMP o no hay archivo, anota el aviso exacto de la pantalla. No compartas el ZIP, la configuración ni la ROM.</p>
 </div>
 <input hidden type="file" id="log" accept=".log,.LOG">

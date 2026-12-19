@@ -52,6 +52,64 @@ def direct_ptrs(data, target):
     return [BASE+p for p in occurrences(data,struct.pack("<I",target))
             if p%4==0]
 
+def thumb_bl(data,call):
+    first,second=u16(data,call),u16(data,call+2)
+    if first&0xF800!=0xF000 or second&0xD000!=0xD000:
+        raise ValueError("Expected Thumb BL")
+    s=(first>>10)&1
+    j1=(second>>13)&1
+    j2=(second>>11)&1
+    i1=1^(j1^s); i2=1^(j2^s)
+    imm=(s<<24)|(i1<<23)|(i2<<22)|((first&1023)<<12)|((second&2047)<<1)
+    if s: imm-=1<<25
+    return call+4+imm
+
+
+def literal(data,at,reg):
+    op=u16(data,at)
+    if op>>8!=0x48+reg:
+        raise ValueError(f"Expected Thumb literal load at {hx(at)}")
+    return u32(data,((at+4)&~3)+4*(op&255))
+
+def verify_func_sequence(data):
+    """Cross-check independent references to FUNC. without invoking any code."""
+    def expect(actual,wanted,label):
+        if actual!=wanted:
+            raise ValueError(f"Unexpected FUNC. {label}")
+    # The setup code loads r3,r2,r1,r0 and passes all four to a single store.
+    callbacks=[literal(data,0xFC2DEB48-2*r,r) for r in range(4)]
+    expect(callbacks,[0xFC2DE933,0xFC2DEA2F,0xFC2DE94F,0xFC2DE96B],"callbacks")
+    store=thumb_bl(data,0xFC2DEB4A)
+    expect(store,0xFC4CECC8,"registration target")
+    expect(u16(data,store+4),0xC40F,"STM r4!,r0-r3")
+    expect(literal(data,store+2,4),0x2D0380,"callback slots")
+    # Independently decode the same root for the state, reset, option and navigation routines.
+    root=literal(data,callbacks[0]-1,1)
+    expect(root,0x27064,"panel root")
+    for addr,reg in [(0xFC2DEA32,5),(0xFC2DE954,0),(0xFC2DE972,4)]:
+        expect(literal(data,addr,reg),root,"shared panel root")
+    expect(u16(data,0xFC2DE938),0x398C,"state offset")
+    expect(u32(data,0xFC2DE3A8),root-140,"state base")
+    expect(u32(data,0xFC2DE95A),0x1046F8A0,"option store")
+    expect([u16(data,a) for a in (0xFC2DE98E,0xFC2DE982,0xFC2DE998)],
+           [0x8020,0x8061,0x80A1],"item, row and group stores")
+    # The same 35-id bound appears in initialization, registration and lookup.
+    for addr,reg in [(0xFC2DEB3E,0),(0xFC2DEB7A,1),(0xFC2DE0E6,4)]:
+        expect(u16(data,addr),0x2823+(reg<<8),"identifier bound")
+    expect(u16(data,0xFC2DF684),0x2C0E,"position loop")
+    expect(u32(data,0xFC2DEB8C),0x1301EB01,"index times 17")
+    expect(u32(data,0xFC2DEB90),0x0023F846,"index times four")
+    table=literal(data,0xFC2DEB8A,6)
+    pairs=literal(data,0xFC2DEBD2,3)
+    expect(table,0x246124,"descriptor table")
+    expect(pairs,table+35*68,"descriptor extent")
+    expect(literal(data,0xFC2DEB24,1),pairs,"pair table")
+    return {"callbacks":len(callbacks),"descriptor_count":35,"descriptor_bytes":68,
+            "position_loop_bound":14,"state_candidate":hx(root-140),
+            "item_candidate":hx(root),"row_candidate":hx(root+2),
+            "group_candidate":hx(root+4),"option_candidate":hx(root+70),
+            "note":"Static relationships only. Physical row and option mapping unverified."}
+
 def verify_state_sequence(data):
     # Decode, rather than guess, the small known Thumb sequence from 100h.
     # LDR r4,[pc,#imm]; ADDS r1,r4,#4; LDR r0,[r4,#8]; CMP r0,r1.
@@ -66,16 +124,9 @@ def verify_state_sequence(data):
     # BL at 0xfc2f562a followed by STR r0,[r4,#8]; this is a static
     # candidate producer of the value, not a callable API.
     call=0xFC2F562A
-    first,second=u16(data,call),u16(data,call+2)
-    if first&0xF800!=0xF000 or second&0xD000!=0xD000 or u16(data,call+4)!=0x60A0:
+    if u16(data,call+4)!=0x60A0:
         raise ValueError("Native menu producer signature absent")
-    s=(first>>10)&1
-    j1=(second>>13)&1
-    j2=(second>>11)&1
-    i1=1^(j1^s); i2=1^(j2^s)
-    imm=(s<<24)|(i1<<23)|(i2<<22)|((first&1023)<<12)|((second&2047)<<1)
-    if s: imm-=1<<25
-    dest=call+4+imm
+    dest=thumb_bl(data,call)
     return {"comparison_rom":hx(addr+6),"literal_pool":hx(pool),"state_ram":hx(root+8),
             "closed_value":hx(root+4),"producer_candidate":hx(dest),
             "store_rom":hx(call+4),
@@ -94,6 +145,7 @@ def analyze(data):
                           "thumb_adr16_candidates":[hx(a) for a in thumb_adr_near(data,addr)]})
     return {"model":"SX60HS","firmware":"GM1.00H","bytes":len(data),
             "reference_crc_matches":4,"state":verify_state_sequence(data),
+            "func":verify_func_sequence(data),
             "menu_landmarks":names,"note":"Names and candidate xrefs are not proof of a registration API. No ROM modified."}
 
 def main():
@@ -107,6 +159,7 @@ def main():
     else:
         print("SX60HS GM1.00H: 32 MiB; 4/4 CRC matches")
         for key,value in report["state"].items(): print(f"{key}: {value}")
+        print("FUNC.",report["func"])
         print("Native menu landmarks:",len(report["menu_landmarks"]))
         for item in report["menu_landmarks"]:
             print(item["name"],item["address"],"ptr",len(item["aligned_pointer_refs"]),
