@@ -14,15 +14,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: Sintaxis y pruebas simuladas
         run: |
-          luac5.1 -p CHDK/SCRIPTS/SX60DIAG.LUA
+          for f in CHDK/SCRIPTS/*.LUA; do luac5.1 -p "$f"; done
           lua5.1 tests/mock.lua
+          lua5.1 tests/advanced.lua
+          lua5.1 tests/rom.lua
       - name: Preparar paquete
         run: |
-          mkdir -p dist/CHDK/SCRIPTS
-          cp CHDK/SCRIPTS/SX60DIAG.LUA dist/CHDK/SCRIPTS/
-          cp README.md dist/
+          mkdir -p dist/CHDK/SCRIPTS dist/ROM
+          cp CHDK/SCRIPTS/*.LUA dist/CHDK/SCRIPTS/
+          cp README.md GUIA-V2.md dist/
+          cp ROM/Verificar-ROM.ps1 dist/ROM/
       - uses: actions/upload-artifact@v4
         with:
-          name: Canon-Diagnostico-SX60HS-100h
+          name: Canon-Diagnostico-V2-SX60HS-100h
           path: dist/
           if-no-files-found: error

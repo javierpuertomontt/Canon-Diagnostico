@@ -1,8 +1,12 @@
-# Canon Diagnostico v1.0.0
+# Canon Diagnostico v2.0.0
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
-## Instalación en Windows 11
+## Actualización desde V1 (CHDK ya instalado)
+
+La primera prueba física V1 en SX60 HS/100h terminó con un informe COMPLETO. No necesitas reinstalar CHDK ni formatear la SD. Copia los nuevos scripts siguiendo [la guía V2](GUIA-V2.md). Primero ejecuta ADV y luego realiza solamente la prueba ROM de 64 KiB; espera revisión antes de la extracción completa. Las herramientas son independientes.
+
+## Instalación inicial en Windows 11 (V1)
 
 1. Usa una batería completamente cargada y preferiblemente una tarjeta SD de prueba de 8–32 GB. Haz una copia de seguridad antes de tocar cualquier tarjeta. La SD de 64 GB puede usarse con una sola partición FAT32 arrancable, pero suele venir exFAT; no formatees la tarjeta con fotos sin respaldo.
 2. Descarga el paquete **completo** de CHDK estable para **SX60HS 100h** desde https://build.chdk.photos/ (rama release) o https://hacki.someserver.de/ (archivo sx60hs-100h-1.6.1-6355-full.zip). No utilices otra versión de firmware.
@@ -26,12 +30,16 @@ Para regresar al uso normal, apaga la cámara, retira la SD, desbloquéala y vue
 
 El script rechaza un modelo/firmware objetivo diferente, el modo de captura, batería por debajo de un umbral conservador de 7000 mV y poco espacio. Solo crea un informe nuevo en la SD. No usa peek/poke, llamadas nativas arbitrarias, cambios de ajustes ni carga automática.
 
-## ROM y siguiente fase
+## Diagnóstico avanzado y ROM
 
-La ROM no se extrae en esta versión. No se incluyen binarios Canon ni se publica el informe personal. Después de validar este diagnóstico, se puede estudiar una extracción separada por el método Canon Basic documentado en https://chdk.fandom.com/wiki/Canon_Basic/Scripts/Dumper y https://chdk.fandom.com/wiki/Canon_Basic/Card_Setup . No mezclar Canon Basic y CHDK en la misma sesión de pruebas. La wiki del modelo documenta 32 MiB de ROM en 0xFC000000. No ejecutar un dumper sin validar sus requisitos específicos.
+- `SX60ADV.LUA`: consultas de captura, óptica, propiedades documentadas, geometría RAW y memoria; genera ADV_001.TXT.
+- `SX60ROM.LUA`: lectura fija de ROM con prueba inicial de 64 KiB; modo completo de 32 MiB separado, confirmación SET y archivo temporal con validación de tamaño. No escribe memoria interna.
+- `ROM/Verificar-ROM.ps1`: tamaño y hash SHA-256 en Windows. No certifica autenticidad de la ROM.
+
+Consulta [GUIA-V2.md](GUIA-V2.md) antes de ejecutar. No publicar ROM ni informes privados. La V2 y el dumper todavía requieren validación física; el rango ROM proviene de documentación del modelo, no de medición en tu unidad 100h.
 
 ## Validación
 
-La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La ejecución física aún está pendiente. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta el script y README, sin incluir CHDK.
+La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La V1 ya produjo un informe completo sobre la cámara; las pruebas físicas de V2 y ROM siguen pendientes. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta los scripts, guías y verificador, sin incluir CHDK.
 
 Fuentes: https://chdk.fandom.com/wiki/SX60HS ; https://chdk.fandom.com/wiki/Lua/Lua_Reference ; https://chdk.fandom.com/wiki/Script_commands ; https://chdk.setepontos.com/d/13525-cant-find-firmware-version-power-shot-sx60-hs/20

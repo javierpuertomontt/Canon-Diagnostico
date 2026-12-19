@@ -5,3 +5,7 @@ ROM*.BIN
 *.JPG
 *.MP4
 dist/
+
+ADV_*.TXT
+ROMP*.TMP
+ROMF*.TMP
