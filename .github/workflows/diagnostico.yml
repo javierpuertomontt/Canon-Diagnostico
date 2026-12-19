@@ -72,7 +72,12 @@ jobs:
           python3 NATIVE/apply_probe.py --mirror-compile-only chdk-src
       - name: Enlazar para SX60HS 100h, sin empaquetar DISKBOOT
         run: |
+          mkdir -p chdk-src/bin
           make -C chdk-src PLATFORM=sx60hs PLATFORMSUB=100h all
           test -s chdk-src/loader/sx60hs/main.bin
-          find chdk-src -name 'main.o' -exec grep -al 'SX60HS GM1.00H FUNC CANDIDATES' {} + | grep 'main.o'
+          elf=chdk-src/platform/sx60hs/sub/100h/main.elf
+          test -s "$elf"
+          arm-none-eabi-size "$elf"
+          grep -aFq 'SX60HS GM1.00H FUNC CANDIDATES' "$elf"
+          grep -aFq 'A/ULFPROBE.TXT' "$elf"
           echo "Ensayo ARM de la copia 1.6.1. No acredita r6355 ni funcionamiento en cámara."
