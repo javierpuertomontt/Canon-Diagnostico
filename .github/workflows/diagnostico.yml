@@ -18,6 +18,9 @@ jobs:
           lua5.1 tests/mock.lua
           lua5.1 tests/advanced.lua
           lua5.1 tests/rom.lua
+      - name: Validar verificador Windows
+        shell: pwsh
+        run: ./tests/verify-rom.ps1
       - name: Preparar paquete
         run: |
           mkdir -p dist/CHDK/SCRIPTS dist/ROM
@@ -26,6 +29,6 @@ jobs:
           cp ROM/Verificar-ROM.ps1 dist/ROM/
       - uses: actions/upload-artifact@v4
         with:
-          name: Canon-Diagnostico-V2.2-SX60HS-100h
+          name: Canon-Diagnostico-V2.2.1-SX60HS-100h
           path: dist/
           if-no-files-found: error

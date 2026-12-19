@@ -1,10 +1,10 @@
-# Canon Diagnostico v2.2.0
+# Canon Diagnostico v2.2.1
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
 ## Actualización ROM v2.2
 
-Los registros físicos v2.1 de ambos modos alcanzaron 65 536 bytes y se interrumpieron justo antes del cálculo de porcentaje. Se elimina math.floor (no disponible en la biblioteca reducida documentada de Lua para CHDK) y se protege el mensaje de avance. El LOG incluye el segundo bloque de 64 KiB y las etapas de cierre, verificación y renombrado. La muestra y el modo completo se prueban sin biblioteca math, con fallo simulado de consola y con fallo de lectura. La corrección aún requiere una prueba física. Sustituye únicamente SX60ROM.LUA, conserva los archivos previos y sigue la guía.
+Los registros físicos v2.1 de ambos modos alcanzaron 65 536 bytes y se interrumpieron justo antes del cálculo de porcentaje. Se elimina math.floor (no disponible en la biblioteca reducida documentada de Lua para CHDK) y se protege el mensaje de avance. El LOG incluye el segundo bloque de 64 KiB y las etapas de cierre, verificación y renombrado. La muestra y el modo completo se prueban sin biblioteca math, con fallo simulado de consola y con fallo de lectura. La extracción completa de 32 MiB ya terminó correctamente en una SX60 HS 100h real y se verificaron los cuatro CRC32 de referencia. Sustituye únicamente SX60ROM.LUA, conserva los archivos previos y sigue la guía.
 
 ## Actualización desde V1 (CHDK ya instalado)
 
@@ -38,12 +38,16 @@ El script rechaza un modelo/firmware objetivo diferente, el modo de captura, bat
 
 - `SX60ADV.LUA`: consultas de captura, óptica, propiedades documentadas, geometría RAW y memoria; genera ADV_001.TXT.
 - `SX60ROM.LUA`: lectura fija de ROM con prueba inicial de 64 KiB; modo completo de 32 MiB separado, confirmación SET y archivo temporal con validación de tamaño. No escribe memoria interna.
-- `ROM/Verificar-ROM.ps1`: tamaño y hash SHA-256 en Windows. No certifica autenticidad de la ROM.
+- `ROM/Verificar-ROM.ps1`: tamaño, SHA-256, versión interna y cuatro CRC32 de referencia en Windows. No certifica las zonas no cubiertas ni autoriza restaurar firmware.
 
-Consulta [GUIA-V2.md](GUIA-V2.md) antes de ejecutar. No publicar ROM ni informes privados. La V2 y el dumper todavía requieren validación física; el rango ROM proviene de documentación del modelo, no de medición en tu unidad 100h.
+Consulta [GUIA-V2.md](GUIA-V2.md) antes de ejecutar. No publicar ROM ni informes privados. La V2 y el dumper ya tuvieron una prueba física exitosa; el rango ROM de 32 MiB está documentado y fue extraído en una unidad 100h.
 
 ## Validación
 
-La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La V1 y los informes ADV ya finalizaron sobre la cámara real; la lectura completa ROM sigue pendiente de validación física. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta los scripts, guías y verificador, sin incluir CHDK.
+La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La V1, los informes ADV y la lectura completa ROM finalizaron sobre una cámara real. La prueba de CRC cubre las cuatro regiones de referencia de CHDK, no toda la ROM. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta los scripts, guías y verificador, sin incluir CHDK.
 
 Fuentes: https://chdk.fandom.com/wiki/SX60HS ; https://chdk.fandom.com/wiki/Lua/Lua_Reference ; https://chdk.fandom.com/wiki/Script_commands ; https://chdk.setepontos.com/d/13525-cant-find-firmware-version-power-shot-sx60-hs/20
+
+## Verificación ROM v2.2.1
+
+No cambia el script de la cámara (sigue v2.2). El verificador local comprueba GM1.00H y cuatro CRC32 definidos en [el código de referencia CHDK](https://github.com/strobecat/chdk/blob/trunk/platform/sx60hs/sub/100h/firmware_crc_data.h). Una muestra de 64 KiB solo se clasifica como muestra. El firmware original y registros privados no se incluyen. La lectura de 32 MiB y los 4 CRC coincidentes no implican que se pueda restaurar la memoria interna ni que todos los bytes fuera de esas regiones sean idénticos a una referencia.
