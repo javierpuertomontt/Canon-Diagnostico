@@ -19,6 +19,11 @@ jobs:
           lua5.1 tests/advanced.lua
           lua5.1 tests/rom.lua
           lua5.1 tests/ultra.lua
+      - name: Validar investigación nativa en PC
+        run: |
+          python3 NATIVE/tests/test_analyze.py
+          cc -std=c99 -Wall -Wextra -Werror NATIVE/tests/test_probe.c -o "$RUNNER_TEMP/native-probe-test"
+          "$RUNNER_TEMP/native-probe-test"
       - name: Validar verificador Windows
         shell: pwsh
         run: ./tests/verify-rom.ps1
@@ -34,3 +39,25 @@ jobs:
           name: SX60-Ultra-v0.1-SX60HS-100h
           path: dist/
           if-no-files-found: error
+
+  native-probe:
+    name: Ensayo de compilación nativa sin distribución
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[native-probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Obtener CHDK 1.6.1 r6355 exacto
+        run: |
+          command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
+          timeout 120s svn checkout --non-interactive -r 6355 https://subversion.assembla.com/svn/chdk/branches/release-1_6 "$RUNNER_TEMP/chdk-6355"
+      - name: Validar y preparar fuente
+        run: python3 NATIVE/apply_probe.py "$RUNNER_TEMP/chdk-6355"
+      - name: Instalar compilador ARM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi zip
+      - name: Compilar para SX60HS 100h
+        run: make -C "$RUNNER_TEMP/chdk-6355" PLATFORM=sx60hs PLATFORMSUB=100h OPT_USE_GCC_EABI=1 firzipsubcomplete
+      - name: Informar resultado (no publicar binario experimental)
+        run: echo "Compilación completada; requiere revisión y prueba física antes de distribuir."

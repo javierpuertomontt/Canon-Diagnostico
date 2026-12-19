@@ -2,7 +2,11 @@
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
-## SX60 Ultra v0.1
+## SX60 Ultra: nueva arquitectura nativa (N0.1)
+
+La prioridad del proyecto es ahora incorporar opciones en el MENU original de Canon, con arranque automático y sin ALT. Consulta [investigación de integración nativa](NATIVE/README.md). El análisis y las pruebas en PC están disponibles; todavía no existe una opción nativa instalada ni se ha verificado la compilación en la versión exacta de CHDK. No instalar binarios experimentales. El prototipo Lua descrito a continuación queda separado.
+
+## SX60 Ultra v0.1 (prototipo Lua anterior)
 
 Nueva interfaz en español para la SX60 HS/100h: cuadrícula de 4 tarjetas, temporizador configurable, intervalómetro de prueba, estado y ayuda. Funciona sobre la instalación CHDK existente; solo hay que copiar `CHDK/SCRIPTS/SX60ULT.LUA`. No cambia ajustes de Canon ni escribe firmware; la captura requiere doble confirmación y modo P. Primera prueba física: solo navegación y estado en reproducción. Consulta [GUIA-ULTRA.md](GUIA-ULTRA.md) antes de capturar.
 
