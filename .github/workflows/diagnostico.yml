@@ -32,6 +32,8 @@ jobs:
           mkdir -p dist/CHDK/SCRIPTS dist/ROM dist/docs
           cp CHDK/SCRIPTS/*.LUA dist/CHDK/SCRIPTS/
           cp README.md GUIA-V2.md GUIA-ULTRA.md dist/
+          mkdir -p dist/NATIVE
+          cp NATIVE/README.md dist/NATIVE/
           cp docs/SX60-Ultra-v01-preview.png dist/docs/
           cp ROM/Verificar-ROM.ps1 dist/ROM/
       - uses: actions/upload-artifact@v4
@@ -41,23 +43,36 @@ jobs:
           if-no-files-found: error
 
   native-probe:
-    name: Ensayo de compilación nativa sin distribución
+    name: Compilar sonda FUNC. en CHDK 1.6.1 (solo ensayo, sin distribución)
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[native-probe]')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
     timeout-minutes: 20
     steps:
+      - name: Instalar GCC ARM 10 y dependencias
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates git python3 build-essential gcc-arm-none-eabi libnewlib-arm-none-eabi zip unzip gawk
+          arm-none-eabi-gcc --version
       - uses: actions/checkout@v4
-      - name: Obtener CHDK 1.6.1 r6355 exacto
+        with:
+          persist-credentials: false
+      - name: Obtener copia fija de CHDK 1.6.1 (revisión SVN sin verificar)
+        uses: actions/checkout@v4
+        with:
+          repository: Anda2012/CHDK
+          ref: cc5012cda189a364418ff5d903bb13256234efe6
+          path: chdk-src
+          persist-credentials: false
+      - name: Verificar modelo, versión, símbolos, modos y CRC del port
         run: |
-          command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
-          timeout 120s svn checkout --non-interactive -r 6355 https://subversion.assembla.com/svn/chdk/branches/release-1_6 "$RUNNER_TEMP/chdk-6355"
-      - name: Validar y preparar fuente
-        run: python3 NATIVE/apply_probe.py "$RUNNER_TEMP/chdk-6355"
-      - name: Instalar compilador ARM
+          git config --global --add safe.directory "$GITHUB_WORKSPACE/chdk-src"
+          python3 NATIVE/apply_probe.py --mirror-compile-only chdk-src
+      - name: Enlazar para SX60HS 100h, sin empaquetar DISKBOOT
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi zip
-      - name: Compilar para SX60HS 100h
-        run: make -C "$RUNNER_TEMP/chdk-6355" PLATFORM=sx60hs PLATFORMSUB=100h OPT_USE_GCC_EABI=1 firzipsubcomplete
-      - name: Informar resultado (no publicar binario experimental)
-        run: echo "Compilación completada; requiere revisión y prueba física antes de distribuir."
+          make -C chdk-src PLATFORM=sx60hs PLATFORMSUB=100h all
+          test -s chdk-src/loader/sx60hs/main.bin
+          find chdk-src -name 'main.o' -exec grep -al 'SX60HS GM1.00H FUNC CANDIDATES' {} + | grep 'main.o'
+          echo "Ensayo ARM de la copia 1.6.1. No acredita r6355 ni funcionamiento en cámara."
