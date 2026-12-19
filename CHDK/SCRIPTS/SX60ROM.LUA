@@ -1,5 +1,5 @@
 --[[
-@title SX60 ROM v2.1
+@title SX60 ROM v2.2
 @chdk_version 1.6
 @param a Lectura 0=prueba 1=ROM
 @default a 0
@@ -76,12 +76,12 @@ local function logline(s)
   return w~=nil and w~=false and c~=nil and c~=false
 end
 local function fail(msg)
-  print(msg)
-  print(tmp)
-  print(logpath)
   pcall(logline,"ERROR="..tostring(msg).." bytes="..count)
+  pcall(print,msg)
+  pcall(print,tmp)
+  pcall(print,logpath)
 end
-if not logline("SX60 ROM v2.1 esperado="..size.." inicio_mV="..get_vbatt()) then
+if not logline("SX60 ROM v2.2 esperado="..size.." inicio_mV="..get_vbatt()) then
   pcall(function() out:close() end)
   print("No se creo registro LOG")
   return
@@ -113,31 +113,39 @@ for off=0,size-4096,4096 do
   if count%65536==0 then
     local good,mv=pcall(checkpoint)
     if not good then ok=false; err=mv; break end
-    if count==65536 or count%1048576==0 or count==size then
+    if count==65536 or count==131072 or count%1048576==0 or count==size then
       if not logline("PROGRESO bytes="..count.." bateria_mV="..mv) then
         ok=false; err="Error al guardar LOG"; break
       end
     end
     if count==65536 or count%262144==0 or count==size then
-      print(string.format("%d%% - %d KiB",math.floor((count/4096)*100/(size/4096)),count/1024))
+      -- CHDK Lua uses integers and may not expose math.floor.
+      -- Reporting is optional: a console error must not abort file copying.
+      local shown,why=pcall(print,"Bytes: "..count.." / "..size)
+      if not shown then pcall(logline,"AVISO pantalla="..tostring(why)) end
     end
     -- MUST be outside pcall: this CHDK function yields the script.
     if count<size then sleep(10) end
   end
 end
+pcall(logline,"ETAPA cerrar bytes="..count)
 local closed,result,closeerr=pcall(function() return out:close() end)
 if not ok then fail("ROM incompleta: "..tostring(err)); return end
 if not closed or not result then fail("Error cerrar: "..tostring(closeerr or result)); return end
-local st=os.stat(tmp)
+pcall(logline,"ETAPA verificar TMP")
+local statok,st=pcall(os.stat,tmp)
+if not statok then fail("Error stat: "..tostring(st)); return end
 if not st or st.size~=size or count~=size or os.stat(final) then
   fail("Tamano no validado: "..tostring(st and st.size)); return
 end
-local renamed,rerr=os.rename(tmp,final)
-if not renamed then
-  fail("Tamano completo; renombrado fallo: "..tostring(rerr)); return
+pcall(logline,"ETAPA renombrar")
+local renameok,renamed,rerr=pcall(os.rename,tmp,final)
+if not renameok or not renamed then
+  fail("Tamano completo; renombrado fallo: "..tostring(rerr or renamed)); return
 end
-local verified=os.stat(final)
-if not verified or verified.size~=size then
+pcall(logline,"ETAPA verificar BIN")
+local verifiedok,verified=pcall(os.stat,final)
+if not verifiedok or not verified or verified.size~=size then
   fail("No se verifico BIN final"); return
 end
 logline("COMPLETO bytes="..count.." archivo="..final)

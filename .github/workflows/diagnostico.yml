@@ -26,6 +26,6 @@ jobs:
           cp ROM/Verificar-ROM.ps1 dist/ROM/
       - uses: actions/upload-artifact@v4
         with:
-          name: Canon-Diagnostico-V2.1-SX60HS-100h
+          name: Canon-Diagnostico-V2.2-SX60HS-100h
           path: dist/
           if-no-files-found: error

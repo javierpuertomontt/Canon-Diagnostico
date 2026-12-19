@@ -1,10 +1,10 @@
-# Canon Diagnostico v2.1.0
+# Canon Diagnostico v2.2.0
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
-## Actualización ROM v2.1
+## Actualización ROM v2.2
 
-Se corrige la pausa dentro de pcall que probablemente detenía la lectura tras 64 KiB en la cámara real. El nuevo script divide el trabajo en bloques protegidos y cede fuera de pcall; registra progreso y errores en LOG. Sustituye únicamente SX60ROM.LUA y sigue la guía. La corrección aún requiere nueva prueba física.
+Los registros físicos v2.1 de ambos modos alcanzaron 65 536 bytes y se interrumpieron justo antes del cálculo de porcentaje. Se elimina math.floor (no disponible en la biblioteca reducida documentada de Lua para CHDK) y se protege el mensaje de avance. El LOG incluye el segundo bloque de 64 KiB y las etapas de cierre, verificación y renombrado. La muestra y el modo completo se prueban sin biblioteca math, con fallo simulado de consola y con fallo de lectura. La corrección aún requiere una prueba física. Sustituye únicamente SX60ROM.LUA, conserva los archivos previos y sigue la guía.
 
 ## Actualización desde V1 (CHDK ya instalado)
 
@@ -44,6 +44,6 @@ Consulta [GUIA-V2.md](GUIA-V2.md) antes de ejecutar. No publicar ROM ni informes
 
 ## Validación
 
-La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La V1 ya produjo un informe completo sobre la cámara; las pruebas físicas de V2 y ROM siguen pendientes. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta los scripts, guías y verificador, sin incluir CHDK.
+La prueba de Lua 5.1 simula APIs y escritura en SD; no es una prueba sobre hardware. La V1 y los informes ADV ya finalizaron sobre la cámara real; la lectura completa ROM sigue pendiente de validación física. GitHub Actions comprueba sintaxis, ejecuta las pruebas y empaqueta los scripts, guías y verificador, sin incluir CHDK.
 
 Fuentes: https://chdk.fandom.com/wiki/SX60HS ; https://chdk.fandom.com/wiki/Lua/Lua_Reference ; https://chdk.fandom.com/wiki/Script_commands ; https://chdk.setepontos.com/d/13525-cant-find-firmware-version-power-shot-sx60-hs/20
