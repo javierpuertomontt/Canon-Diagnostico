@@ -1,6 +1,10 @@
-# Canon Diagnostico v2.0.0
+# Canon Diagnostico v2.1.0
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
+
+## Actualización ROM v2.1
+
+Se corrige la pausa dentro de pcall que probablemente detenía la lectura tras 64 KiB en la cámara real. El nuevo script divide el trabajo en bloques protegidos y cede fuera de pcall; registra progreso y errores en LOG. Sustituye únicamente SX60ROM.LUA y sigue la guía. La corrección aún requiere nueva prueba física.
 
 ## Actualización desde V1 (CHDK ya instalado)
 

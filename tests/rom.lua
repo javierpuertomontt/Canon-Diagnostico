@@ -10,7 +10,22 @@ local stop=false
 local reads=0
 local base=0xFC000000
 local full=33554432
-local function run(n) a=n; assert(loadfile(path))() end
+local nativepcall=pcall
+local protected=0
+pcall=function(fn,...)
+  protected=protected+1
+  local ok,x,y,z=nativepcall(fn,...)
+  protected=protected-1
+  return ok,x,y,z
+end
+local function run(n)
+  a=n
+  local co=coroutine.create(assert(loadfile(path)))
+  repeat
+    local ok,err=coroutine.resume(co)
+    assert(ok,err)
+  until coroutine.status(co)=="dead"
+end
 print=function(s) msgs[#msgs+1]=s end
 get_buildinfo=function() return {platform="sx60hs",platsub=firmware,build_number="1.6.1",build_revision="6355"} end
 get_mode=function() return mode,false end
@@ -19,7 +34,12 @@ get_free_disk_space=function() return 100000 end
 wait_click=function() end
 is_key=function(k) return k==key end
 is_pressed=function(k) return stop and k=="menu" end
-sleep=function() end
+local yields=0
+sleep=function()
+  assert(protected==0,"CHDK 5.1 cannot yield inside pcall")
+  yields=yields+1
+  coroutine.yield()
+end
 -- Constant signed negative word proves unsigned little-endian conversion.
 peek=function(addr,n) assert(n==4 and addr>=base and addr<base+full and (addr-base)%4==0); reads=reads+1; return -2147417599 end
 bitshru=function(n,k) return math.floor((n%4294967296)/2^k) end
@@ -31,9 +51,15 @@ io.open=function(p,m)
     local f=files[p]; if not f then return nil end
     return {read=function(self,n) return f.first:sub(1,n) end,close=function() return true end}
   end
-  assert(m=="wb" and not files[p])
-  files[p]={size=0,first=""}
-  return {write=function(self,s) local f=files[p]; if f.size==0 then f.first=s:sub(1,4) end; f.size=f.size+#s; return true end,close=function() return true end}
+  assert(m=="ab" or (m=="wb" and not files[p]))
+  if not files[p] then files[p]={size=0,first="",contents=""} end
+  return {write=function(self,s)
+    local f=files[p]
+    if f.size==0 then f.first=s:sub(1,4) end
+    f.size=f.size+#s
+    if m=="ab" then f.contents=f.contents..s end
+    return true
+  end,close=function() return true end}
 end
 firmware="100g"; run(0); assert(reads==0 and not next(files))
 firmware="100h"; mode=true; run(0); assert(reads==0 and not next(files))
@@ -47,5 +73,8 @@ run(0); assert(files["A/ROMP002.BIN"] and files["A/ROMP001.BIN"]==p)
 stop=true; run(0); assert(files["A/ROMP003.TMP"] and not files["A/ROMP003.BIN"])
 stop=false; run(1)
 assert(files["A/ROMF001.BIN"].size==full)
+assert(yields==511,"full dump must yield at every non-final 64KiB boundary")
+assert(files["A/ROMF001.LOG"].contents:find("COMPLETO bytes=33554432",1,true))
+assert(files["A/ROMP003.LOG"].contents:find("Cancelado por usuario",1,true))
 assert(msgs[#msgs]=="A/ROMF001.BIN")
 oldprint("ROM: OK - guards, probe, confirmation, endian, cancellation, full 32 MiB")

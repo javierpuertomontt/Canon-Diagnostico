@@ -1,5 +1,5 @@
 --[[
-@title SX60 ROM (solo leer)
+@title SX60 ROM v2.1
 @chdk_version 1.6
 @param a Lectura 0=prueba 1=ROM
 @default a 0
@@ -56,48 +56,90 @@ for i=1,300 do
   if is_key("set") then confirmed=true; break end
 end
 if not confirmed then return abort("Sin confirmacion") end
-local out,tmp,final
+local out,tmp,final,logpath
 local prefix=size==full and "ROMF" or "ROMP"
 for n=1,999 do
   local p=string.format("A/%s%03d",prefix,n)
-  if not os.stat(p..".BIN") and not os.stat(p..".TMP") then
+  if not os.stat(p..".BIN") and not os.stat(p..".TMP") and not os.stat(p..".LOG") then
     out=io.open(p..".TMP","wb")
-    if out then tmp=p..".TMP"; final=p..".BIN"; break end
+    if out then tmp=p..".TMP"; final=p..".BIN"; logpath=p..".LOG"; break end
   end
 end
 if not out then return abort("No se creo archivo") end
 local count=0
-local function copy_rom()
-  local words={}
-  for off=0,size-4096,4096 do
-    for j=0,1023 do words[j+1]=word(base+off+4*j) end
-    local buf=table.concat(words)
-    if #buf~=4096 then error("Bloque de tamano incorrecto") end
-    local ok,err=out:write(buf)
-    if not ok then error(err or "Error de SD") end
-    count=count+#buf
-    if count%65536==0 then
-      local rec,vid=get_mode()
-      if rec or vid then error("Cambio de modo") end
-      if get_vbatt()<7400 then error("Bateria baja") end
-      if is_pressed("menu") then error("Cancelado por usuario") end
-      if count%262144==0 or count==size then
-        print(string.format("%d%% - %d KiB",math.floor((count/4096)*100/(size/4096)),count/1024))
+-- Append and close the log at each checkpoint, so diagnostics survive a failed run.
+local function logline(s)
+  local l=io.open(logpath,"ab")
+  if not l then return false end
+  local w=l:write(s.."\r\n")
+  local c=l:close()
+  return w~=nil and w~=false and c~=nil and c~=false
+end
+local function fail(msg)
+  print(msg)
+  print(tmp)
+  print(logpath)
+  pcall(logline,"ERROR="..tostring(msg).." bytes="..count)
+end
+if not logline("SX60 ROM v2.1 esperado="..size.." inicio_mV="..get_vbatt()) then
+  pcall(function() out:close() end)
+  print("No se creo registro LOG")
+  return
+end
+
+-- CHDK Lua 5.1 cannot yield (sleep/wait_click) from a protected C call.
+-- Protect each small non-yielding read/write block, not the whole loop.
+local words={}
+local function copy_block(off)
+  for j=0,1023 do words[j+1]=word(base+off+4*j) end
+  local buf=table.concat(words)
+  if #buf~=4096 then error("Bloque de tamano incorrecto") end
+  local ok,err=out:write(buf)
+  if not ok then error(err or "Error de SD") end
+  count=count+#buf
+end
+local function checkpoint()
+  local rec,vid=get_mode()
+  if rec or vid then error("Cambio de modo") end
+  local mv=get_vbatt()
+  if mv<7400 then error("Bateria baja: "..mv.." mV") end
+  if is_pressed("menu") then error("Cancelado por usuario") end
+  return mv
+end
+local ok,err=true,nil
+for off=0,size-4096,4096 do
+  ok,err=pcall(copy_block,off)
+  if not ok then break end
+  if count%65536==0 then
+    local good,mv=pcall(checkpoint)
+    if not good then ok=false; err=mv; break end
+    if count==65536 or count%1048576==0 or count==size then
+      if not logline("PROGRESO bytes="..count.." bateria_mV="..mv) then
+        ok=false; err="Error al guardar LOG"; break
       end
-      sleep(10)
     end
+    if count==65536 or count%262144==0 or count==size then
+      print(string.format("%d%% - %d KiB",math.floor((count/4096)*100/(size/4096)),count/1024))
+    end
+    -- MUST be outside pcall: this CHDK function yields the script.
+    if count<size then sleep(10) end
   end
 end
-local ok,err=pcall(copy_rom)
-local closed,result=pcall(function() return out:close() end)
-if not ok or not closed or not result then
-  print("ROM incompleta: "..tostring(err)); print(tmp); return
-end
+local closed,result,closeerr=pcall(function() return out:close() end)
+if not ok then fail("ROM incompleta: "..tostring(err)); return end
+if not closed or not result then fail("Error cerrar: "..tostring(closeerr or result)); return end
 local st=os.stat(tmp)
 if not st or st.size~=size or count~=size or os.stat(final) then
-  print("No se valido el tamano"); print(tmp); return
+  fail("Tamano no validado: "..tostring(st and st.size)); return
 end
-local renamed=os.rename(tmp,final)
-if not renamed then print("No se pudo renombrar"); print(tmp); return end
+local renamed,rerr=os.rename(tmp,final)
+if not renamed then
+  fail("Tamano completo; renombrado fallo: "..tostring(rerr)); return
+end
+local verified=os.stat(final)
+if not verified or verified.size~=size then
+  fail("No se verifico BIN final"); return
+end
+logline("COMPLETO bytes="..count.." archivo="..final)
 print("Lectura terminada:")
 print(final)
