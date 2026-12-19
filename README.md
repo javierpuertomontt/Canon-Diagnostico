@@ -1,6 +1,12 @@
-# Canon Diagnostico v2.2.1
+# Canon Diagnostico v2.2.1 + SX60 Ultra v0.1
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
+
+## SX60 Ultra v0.1
+
+Nueva interfaz en español para la SX60 HS/100h: cuadrícula de 4 tarjetas, temporizador configurable, intervalómetro de prueba, estado y ayuda. Funciona sobre la instalación CHDK existente; solo hay que copiar `CHDK/SCRIPTS/SX60ULT.LUA`. No cambia ajustes de Canon ni escribe firmware; la captura requiere doble confirmación y modo P. Primera prueba física: solo navegación y estado en reproducción. Consulta [GUIA-ULTRA.md](GUIA-ULTRA.md) antes de capturar.
+
+![Vista previa simulada de la interfaz SX60 Ultra](docs/SX60-Ultra-v01-preview.png)
 
 ## Actualización ROM v2.2
 
