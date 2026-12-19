@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es-CL">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SX60 Ultra · Prueba de FUNC./SET</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;background:#edf1f1;color:#142b33;font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+main,header>div{max-width:1040px;margin:auto;padding:0 24px}
+header{background:#102e38;color:white}
+header>div{padding-block:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.6px;font-weight:700}
+.brand span{color:#83dec6}header small{color:#cfdee1;font-weight:500}
+.intro{margin:28px 0 18px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(29px,4vw,40px);letter-spacing:-1.3px}h2{font-size:22px;letter-spacing:-.45px}h3{font-size:17px}
+p,ol{margin-top:10px}p,li{color:#37505a}strong,b{color:#142b33}
+.alert{background:#fff5de;border:1px solid #ebcc8a;border-left:5px solid #bf7312;color:#654615;padding:14px 18px;border-radius:10px}
+.alert b{color:#684008}
+.layout{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:18px;margin:18px 0 32px;align-items:start}
+article{background:white;border:1px solid #d5dfe0;border-radius:15px;padding:23px;box-shadow:0 2px 4px #17303106;min-width:0}
+.side{display:grid;gap:18px;min-width:0}.step{color:#08735f;font:700 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:1.5px;margin:0 0 9px}
+button,.link{font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+button{width:100%;border:1px solid #116957;border-radius:8px;color:#075b49;background:white;padding:11px 12px;margin-top:15px}
+button:hover:enabled{background:#ecf9f6}.primary{background:#096650;color:#fff}.primary:hover:enabled{background:#084c3d}
+button:disabled{color:#62767c;background:#e9eff0;border-color:#dce5e7;cursor:default}
+:focus-visible{outline:3px solid #f49833;outline-offset:3px}
+.load{border:1px dashed #acc5c6;background:#f6f9f9;border-radius:10px;margin-top:18px;padding:15px;text-align:center}
+.load button{margin-top:0} .status{font-size:14px;overflow-wrap:anywhere} .error{color:#a23720}.ok{color:#00604a}
+code{font:600 .89em/1.55 Consolas,monospace;color:#103f4d;overflow-wrap:anywhere}
+.note{font-size:14px;margin-top:14px;color:#4c6269}
+ol{padding-left:21px;margin-bottom:0}li{padding-left:4px;margin-bottom:10px}li:last-child{margin:0}li::marker{color:#08735f;font-weight:700}
+.rule{margin-top:18px;border-top:1px solid #dfebea;padding-top:18px}kbd{white-space:nowrap;font:650 .88em system-ui;display:inline-block;color:#102e38;background:#eff4f4;border:1px solid #c3d4d4;border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+.guide p,.guide li{font-size:15px}.guide{overflow-wrap:anywhere}
+.time{background:#e7f7f2;border-radius:8px;padding:11px 13px;color:#135746}
+footer{font-size:13px;color:#47606a;margin-bottom:26px}
+@media(max-width:790px){.layout{grid-template-columns:1fr;gap:14px}.side{gap:14px}article{padding:18px}main,header>div{padding-inline:15px}.intro{margin:20px 0 15px}body{font-size:15px}}
+@media print{header,button,.load,.status,footer{display:none}.layout{display:block}article{border:none;box-shadow:none;padding:10px}li{break-inside:avoid}body{background:white;color:#000}}
+</style>
+<header><div><div class="brand">
+<svg width="34" height="30" viewBox="0 0 36 30" fill="none" stroke="#83dec6" stroke-width="2" aria-hidden="true"><path d="M3 8h6l3-5h12l3 5h6a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/><circle cx="18" cy="17" r="6.5"/><path d="M28 12h3"/></svg>
+<div>SX60 <span>Ultra</span></div></div><small>PowerShot SX60 HS · 1.00H · CHDK 1.6.1-6355</small></div></header>
+<main>
+<div class="intro"><h1>Prueba de FUNC./SET</h1>
+<p>Observa cómo responde el panel rápido de Canon al mover las flechas y cambiar el dial. Esta prueba experimental aún no agrega modos ni ajustes de calidad.</p></div>
+<div class="alert" id="warning"><b>Si aparece «Error tarjeta memoria», detente.</b> Primero respalda tus fotos y la carpeta CHDK. No formatees la tarjeta. Continúa solo con una SD operativa que arranque CHDK y permita tomar, guardar y ver una foto normal sin errores.</div>
+<div class="layout">
+<div class="side">
+<article>
+<div class="step">01 &nbsp; Notebook · Windows 11</div>
+<h2>Prepara una copia</h2>
+<p id="how">Con la cámara apagada, retira la SD. Desbloquea la pestaña para usar el lector del notebook. Copia <code>CHDK/CCHDK4.CFG</code> al escritorio y selecciónalo aquí. Guarda esa copia sin cambios.</p>
+<div class="load"><input hidden type="file" id="cfg" accept=".cfg,.CFG">
+<button id="pick">Seleccionar CCHDK4.CFG</button>
+<p role="status" class="status" id="cfgMsg">El archivo se procesa en este navegador, sin Internet.</p></div>
+<button class="primary" id="download" disabled>Descargar paquete ZIP</button>
+<p class="note" id="zipMsg" role="status">El paquete incluye el respaldo original y una copia con el script seleccionado para un solo arranque. El navegador no escribe en tu tarjeta.</p>
+<div class="rule" id="copy">
+<h3>Copia solo dos archivos a la SD</h3>
+<p>En Windows, extrae el ZIP en el notebook. Guarda <code>RESPALDO-PC</code> allí. Entra en <code>PRUEBA</code> y copia estos archivos en orden a las mismas rutas de tu SD.</p>
+<ol>
+<li><code>CHDK/SCRIPTS/SX60FUNC.LUA</code><br>Si ya existe, detente para conservarlo.</li>
+<li><code>CHDK/CCHDK4.CFG</code><br>Reemplaza solo ese archivo después de comprobar que guardaste el original en el notebook.</li>
+</ol>
+<p class="note">Deja intactos <code>DISKBOOT.BIN</code>, las carpetas y los demás archivos. No copies el ZIP completo. Expulsa la SD y devuelve la pestaña a LOCK para el arranque automático de CHDK.</p>
+</div>
+</article>
+</div>
+<div class="side">
+<article class="guide" id="shoot">
+<div class="step">02 &nbsp; Cámara · 45 segundos de registro</div>
+<h2>Prueba los botones</h2>
+<p>Con batería cargada y sin USB, inserta la SD. Quita la tapa del objetivo, gira el dial a <kbd>P</kbd> y enciende con <kbd>ON/OFF</kbd>.</p>
+<p class="time">Espera a ver la escena y el aviso «FUNC 45 s». ALT puede aparecer brevemente y debe cerrarse solo. Si sigue en pantalla, no pulses nada.</p>
+<ol>
+<li>Pulsa una vez el botón central <kbd>FUNC./SET</kbd>. Deja un segundo entre pulsaciones.</li>
+<li>Recorre dos o tres filas con <kbd>↑</kbd> y <kbd>↓</kbd>. Busca la fila de tamaño con L, M1, M2 y S.</li>
+<li>Anota el tamaño inicial. Prueba <kbd>→</kbd> una vez. Si cambia, vuelve con <kbd>←</kbd> y comprueba que el valor original quede seleccionado. Si no ves esa fila, omite este paso.</li>
+<li>Pulsa <kbd>FUNC./SET</kbd> para cerrar el panel con el valor original. Si lo deseas, gira el dial de P a M y vuelve a P tras dos segundos.</li>
+</ol>
+<p><b>Deja la cámara quieta hasta que pase un minuto desde el aviso.</b> No uses el disparador, MENU ni el botón de vídeo. Si el aviso no aparece, espera 70 segundos desde el encendido y revisa la tarjeta.</p>
+</article>
+<article class="guide">
+<div id="restore">
+<div class="step">03 &nbsp; Notebook · Al terminar</div>
+<h2>Recupera tus ajustes</h2>
+<p>Espera a que termine la escritura, apaga la cámara y retira la SD. Desbloquéala en el lector. Busca <code>UFN001.LOG</code> o el siguiente número en la raíz de la tarjeta y cópialo al notebook.</p>
+<p><b>Aunque falte el registro,</b> restaura el <code>CCHDK4.CFG</code> de <code>RESPALDO-PC</code> en <code>CHDK</code> y elimina solo el <code>SX60FUNC.LUA</code> que agregaste. Expulsa la SD y vuelve a LOCK. El arranque único se desactiva al iniciar, pero el script puede quedar seleccionado hasta restaurar la copia.</p>
+<p class="note">Para revisar el resultado, comparte solo el .LOG nuevo. Un .TMP indica un intento incompleto. Si solo hay un .TMP o no hay archivo, anota el aviso exacto de la pantalla. No compartas el ZIP, la configuración ni la ROM.</p>
+</div>
+<input hidden type="file" id="log" accept=".log,.LOG">
+<button id="inspect">Revisar .LOG en este equipo</button>
+<p role="status" id="logMsg" class="status">Opcional. Cuenta las teclas detectadas y los modos observados.</p>
+</article>
+</div></div>
+<footer>N0.3 &nbsp; · &nbsp; Uso local y sin conexión &nbsp; · &nbsp; Solo para el modelo y la versión indicados. Sin instalación de firmware.</footer>
+</main>
+<script>
+/*KIT_SOURCE*/
+const el=id=>document.getElementById(id);
+function message(id,text,state=''){
+  const e=el(id);e.textContent=text;e.className='status '+state;
+}
+function guide(){
+  const paragraphs=['SX60 Ultra N0.3 | PowerShot SX60 HS 1.00H | CHDK 1.6.1-6355'];
+  for(const id of ['warning','how','copy','shoot','restore']){
+    const e=el(id),parts=e.querySelectorAll('h2,h3,p,li');
+    const txt=x=>x.innerText.trim().replace(/\n+/g,' ');
+    paragraphs.push(parts.length?[...parts].map(x=>(x.tagName==='LI'?' - ':'')+txt(x)).join('\n'):txt(e));
+  }
+  return paragraphs.join('\n\n')+'\n';
+}
+let pack=null,seq=0;
+el('pick').onclick=()=>{el('cfg').value='';el('cfg').click()};
+el('inspect').onclick=()=>{el('log').value='';el('log').click()};
+el('cfg').onchange=async e=>{
+  const id=++seq,f=e.target.files[0];
+  pack=null;el('download').disabled=true;el('zipMsg').textContent='La SD se mantiene intacta.';
+  try{
+    check(f && /^cchdk4\.cfg$/i.test(f.name) && f.size<=65536,'Selecciona CCHDK4.CFG, sin renombrar otros archivos.');
+    const a=new Uint8Array(await f.arrayBuffer());
+    if(id!==seq)return;
+    pack=makeKit(a,LUA,guide());
+    message('cfgMsg','Configuración de SX60 HS reconocida. El script comprobará la versión en la cámara.','ok');
+    el('download').disabled=false;
+    el('zipMsg').textContent='El respaldo conserva los '+a.length+' bytes originales. La copia cambia solo el inicio automático y el script seleccionado.';
+  }catch(err){if(id===seq)message('cfgMsg',err.message,'error')}
+};
+el('download').onclick=()=>{
+  if(!pack)return;
+  const url=URL.createObjectURL(new Blob([pack],{type:'application/zip'}));
+  const a=document.createElement('a');a.href=url;a.download='SX60_FUNC_N03.zip';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  el('zipMsg').textContent='Busca SX60_FUNC_N03.zip en Descargas y extrae su contenido en una carpeta nueva del notebook.';
+};
+el('log').onchange=async e=>{
+  try{
+    const f=e.target.files[0];
+    check(f && /\.log$/i.test(f.name) && f.size<=65536,'Selecciona el .LOG nuevo de la prueba.');
+    const d=inspectLog(await f.text());
+    const summary=d.rows+' cambios. Pulsaciones de SET · '+d.set+' / verticales · '+d.vertical+' / horizontales · '+d.horizontal+'. Modos observados · '+(d.modes.join(', ')||'ninguno')+'. ';
+    const full=d.reason==='time' && d.set>=2 && d.vertical && d.horizontal;
+    message('logMsg',summary+(full?'Hay datos de ambos ejes. Falta contrastar las filas con la pantalla.':'La secuencia puede estar incompleta. Conserva el registro para revisarlo.'),full?'ok':'');
+  }catch(err){message('logMsg',err.message,'error')}
+};
+</script>
+</html>

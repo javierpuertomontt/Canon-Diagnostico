@@ -19,6 +19,20 @@ jobs:
           lua5.1 tests/advanced.lua
           lua5.1 tests/rom.lua
           lua5.1 tests/ultra.lua
+          luac5.1 -p NATIVE/SX60FUNC.LUA
+          lua5.1 NATIVE/tests/test_func.lua
+      - name: Probar el preparador local y la descarga ZIP sin conexión
+        run: |
+          node NATIVE/tests/test_kit.js
+          python3 NATIVE/build_kit.py "$RUNNER_TEMP/SX60_FUNC_Prueba_N03.html"
+          python3 -m venv "$RUNNER_TEMP/func-tests"
+          "$RUNNER_TEMP/func-tests/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/func-tests/bin/python" NATIVE/tests/test_browser.py "$RUNNER_TEMP/SX60_FUNC_Prueba_N03.html"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SX60-FUNC-N03-Preparador
+          path: ${{ runner.temp }}/SX60_FUNC_Prueba_N03.html
+          if-no-files-found: error
       - name: Validar investigación nativa en PC
         run: |
           python3 NATIVE/tests/test_analyze.py
