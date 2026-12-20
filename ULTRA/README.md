@@ -4,12 +4,6 @@ El paquete se compila para PowerShot SX60 HS GM1.00H. La base es el árbol CHDK 
 
 Desde la raíz del proyecto, clonar la revisión indicada en chdk-src y ejecutar sh ULTRA/build.sh en Ubuntu 22.04 con los paquetes enumerados en el flujo de Actions. El manifiesto cubre los dos archivos que se instalan, DISKBOOT.BIN y SX60/MODULES/FWCRC.FLT. El segundo verifica el firmware en el primer arranque. La cámara guarda sus preferencias en SX60. Cada prueba empieza con el manifiesto del artefacto correspondiente a ese commit.
 
-## Comprobación en la SX60
+## Prueba en cámara
 
-1. Con la cámara apagada, insertar la tarjeta preparada, poner LOCK y encender en modo foto P.
-2. Pulsar y soltar S/Shortcut. Debe aparecer SX60 Ultra. Arriba y abajo seleccionan la guía de tercios y el reloj. SET cambia el valor. Izquierda y derecha cambian entre Fotografía y Estado.
-3. Abrir Estado y pulsar SET. Comprobar el espacio libre y el voltaje de la batería. Salir con MENU. Repetir la apertura y salir con S.
-4. Comprobar la guía y el reloj en la vista de foto, abrir y cerrar FUNC./SET de Canon y verificar que los controles siguen respondiendo. Desactivar las ayudas. Tomar una foto y reproducirla.
-5. Reiniciar y verificar que se conservaron las preferencias. Registrar cualquier recorte, parpadeo o conflicto de teclas antes de retirar restos históricos de la SD.
-
-La cuadrícula y el reloj se pintan en pantalla. Los archivos de imagen permanecen bajo el control de Canon.
+En modo foto, abre Ultra con S. SET guarda como referencia el valor de luminosidad Bv de Canon. Cambia el encuadre y pulsa SET para comparar en pasos EV. Abajo borra la referencia. Izquierda y derecha cambian de página y MENU sale. Comprueba la estabilidad del texto al dejar el menú quieto y al cambiar de página. La medición depende de la actualización del exposímetro de Canon.

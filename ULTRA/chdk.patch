@@ -100,13 +100,15 @@ index 7116353..84907e8 100644
  
      case ALT_MODE_LEAVE:
 diff --git a/core/gui_osd.c b/core/gui_osd.c
-index e5338ab..0541506 100644
+index e5338ab..5e3e31c 100644
 --- a/core/gui_osd.c
 +++ b/core/gui_osd.c
-@@ -1341,58 +1341,21 @@ void gui_draw_osd()
+@@ -1339,60 +1339,6 @@ void gui_draw_osd()
+ }
+ 
  // GUI handler for normal shooting / playback modes
- static void gui_default_draw(int force_redraw)
- {
+-static void gui_default_draw(int force_redraw)
+-{
 -#if CAM_SWIVEL_SCREEN
 -    static int flashlight = 0;
 -
@@ -125,9 +127,7 @@ index e5338ab..0541506 100644
 -#endif
 -
 -    if (half_disp_press) 
-+    if (!camera_info.state.mode_rec || !camera_info.state.mode_photo ||
-+        canon_menu_active != (int)&canon_menu_active-4 || canon_shoot_menu_active)
-         return;
+-        return;
 -
 -    if (conf.zebra_draw && (canon_menu_active==(int)&canon_menu_active-4))
 -        if (libzebra->gui_osd_draw_zebra((conf.zebra_draw >= 1 && camera_info.state.is_shutter_half_press && camera_info.state.mode_photo)
@@ -153,25 +153,17 @@ index e5338ab..0541506 100644
 -        strcat(osd_buf,"\"  F");
 -        strcat(osd_buf,shooting_get_av_str());
 -        draw_txt_string(22-strlen(osd_buf)/2, 14, osd_buf, user_color(conf.osd_color));
-+    if (conf.show_grid_lines) {
-+        int w = camera_screen.disp_width, h = camera_screen.height;
-+        for (int i = 1; i <= 2; ++i) {
-+            draw_vline(camera_screen.disp_left + i*w/3, 0, h, COLOR_GREY_LT);
-+            draw_hline(camera_screen.disp_left, i*h/3, w, COLOR_GREY_LT);
-+        }
-     }
+-    }
 -#endif
 -
 -    if (conf.console_show)
 -        console_draw(force_redraw);
-+    if (conf.show_clock)
-+        gui_osd_draw_clock(camera_screen.disp_left+12, 12, MAKE_COLOR(COLOR_BLACK,COLOR_WHITE), 0);
- }
- 
- //-------------------------------------------------------------------
+-}
+-
+-//-------------------------------------------------------------------
  // GUI/KBD handlers - Canon modes (not in CHDK <ALT> mode, menu etc)
 -gui_handler defaultGuiHandler = { GUI_MODE_NONE, gui_default_draw, gui_std_kbd_process, 0, 0, 0 };
-+gui_handler defaultGuiHandler = { GUI_MODE_NONE, gui_default_draw, 0, 0, 0, 0 };
++gui_handler defaultGuiHandler = { GUI_MODE_NONE, 0, 0, 0, 0, 0 };
  //-------------------------------------------------------------------
 diff --git a/core/main.c b/core/main.c
 index 6e7d3ad..f89153e 100644

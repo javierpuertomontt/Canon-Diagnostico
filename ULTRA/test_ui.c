@@ -8,7 +8,10 @@ enum { COLOR_BLACK, COLOR_GREY_DK, COLOR_WHITE, COLOR_BLUE_DK, COLOR_BLUE, COLOR
 enum { KEY_LEFT=1, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_SET };
 enum { DRAW_FILLED=8, FONT_HEIGHT=32, FONT_WIDTH=14 };
 static struct { int disp_left, disp_right, height; } camera_screen={0,639,480};
-static struct { int show_grid_lines, show_clock; } conf;
+int active_bitmap_buffer;
+static struct { struct {int mode_rec,mode_photo;} state; } camera_info={{1,1}};
+static int bv;
+static int shooting_get_bv96(void){return bv;}
 static int key, texts, preview;
 static const char *palette[]={"#101318","#303438","#ffffff","#173764","#245992","#60c8ea"};
 
@@ -54,10 +57,12 @@ int main(void)
     preview=0;
     assert(texts>0);
     texts=0; ultra_draw(0); assert(texts==0);
-    click(KEY_SET); assert(conf.show_grid_lines);
-    click(KEY_DOWN); click(KEY_SET); assert(conf.show_clock);
-    click(KEY_RIGHT); click(KEY_SET); assert(conf.show_clock && ultra_page);
-    click(KEY_LEFT); click(KEY_UP); click(KEY_SET); assert(!conf.show_grid_lines);
-    ultra_reset(); assert(!ultra_page && !ultra_row);
+    active_bitmap_buffer=1; ultra_draw(0); assert(texts>0);
+    click(KEY_SET); assert(has_reference);
+    bv=144; click(KEY_SET); assert(!strcmp(status_line,"Cambio: +1.50 EV"));
+    active_bitmap_buffer=0; texts=0; ultra_draw(0); assert(texts>0);
+    click(KEY_DOWN); assert(!has_reference);
+    camera_info.state.mode_photo=0; click(KEY_SET); assert(!has_reference);
+    click(KEY_RIGHT); assert(ultra_page);
     return 0;
 }
