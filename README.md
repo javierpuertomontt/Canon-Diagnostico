@@ -1,3 +1,7 @@
+# SX60 Ultra V1.0
+
+[Distribución compilada, controles y prueba en cámara](ULTRA/README.md). El contenido que sigue documenta las versiones anteriores.
+
 # SX60 Ultra — Canon PowerShot SX60 HS
 
 ## Proyecto vigente — SX60 Ultra V1.0

@@ -1,0 +1,222 @@
+diff --git a/core/conf.c b/core/conf.c
+index ae73f72..32c7e9b 100644
+--- a/core/conf.c
++++ b/core/conf.c
+@@ -212,7 +212,7 @@ static ConfInfo osd_conf_info[] = {
+     CONF_INFOC( 62, conf.zebra_color,                           CONF_DEF_VALUE, IDX_COLOR_RED,IDX_COLOR_RED,1,1),
+     CONF_INFOC( 63, conf.edge_overlay_color,                    CONF_DEF_VALUE, 0,IDX_COLOR_RED,0,1),
+ 
+-    CONF_INFO( 80, conf.show_clock,                             CONF_DEF_VALUE, i:2),
++    CONF_INFO( 80, conf.show_clock,                             CONF_DEF_VALUE, i:0),
+     CONF_INFO( 81, conf.clock_format,                           CONF_DEF_VALUE, i:0),
+     CONF_INFO( 82, conf.clock_indicator,                        CONF_DEF_VALUE, i:0),
+     CONF_INFO( 83, conf.clock_halfpress,                        CONF_DEF_VALUE, i:1),
+@@ -233,7 +233,7 @@ static ConfInfo osd_conf_info[] = {
+     CONF_INFO(115, conf.reader_codepage,                        CONF_DEF_VALUE, i:FONT_CP_WIN),
+     CONF_INFO(116, conf.reader_wrap_by_words,                   CONF_DEF_VALUE, i:1),
+ 
+-    CONF_INFO(120, conf.splash_show,                            CONF_DEF_VALUE, i:1),
++    CONF_INFO(120, conf.splash_show,                            CONF_DEF_VALUE, i:0),
+    	CONF_INFO(121, conf.start_sound,                            CONF_DEF_VALUE, i:0),
+ 
+     CONF_INFO(130, conf.menu_symbol_enable,                     CONF_DEF_VALUE, i:1),
+@@ -633,9 +633,9 @@ static ConfInfo gps_conf_info[] = {
+ #define CONF_USER   3000
+ #define CONF_GPS    4000
+ 
+-#define CONF_FILE           "A/CHDK/CCHDK4.CFG"
+-#define OSD_CONF_FILE       "A/CHDK/OSD__4.CFG"
+-#define USER_MENU_CONF_FILE "A/CHDK/UMENU4.CFG"
++#define CONF_FILE           "A/SX60/CORE.CFG"
++#define OSD_CONF_FILE       "A/SX60/PANTALLA.CFG"
++#define USER_MENU_CONF_FILE "A/SX60/MENU.CFG"
+ #define GPS_CONF_FILE       "A/CHDK/GPS__4.CFG"
+ 
+ static const confinfo_handler confinfo_handlers[] = {
+@@ -933,7 +933,6 @@ void config_restore(ConfInfo *ci, const char *filename, void (*info_func)(unsign
+ void conf_restore()
+ {
+     int i;
+-    int old_config_loaded = 0;
+ 
+     // init some defaults values
+     init_user_menu(USER_MENU_ITEMS);
+@@ -941,16 +940,11 @@ void conf_restore()
+     // Load all defaults first, in case we end up loading old file
+     conf_load_defaults();
+ 
+-    // Check if CORE config file exists, if not try loading old (1.2) file
+-    if (stat(confinfo_handlers[0].filename,0) != 0)
+-        old_config_loaded = libconfmigrate->load_old_config(confinfo_handlers);
+-
+     // Load all new files (that exist)
+     for (i=0; confinfo_handlers[i].ci != 0; i++)
+     {
+         config_restore(confinfo_handlers[i].ci, confinfo_handlers[i].filename, confinfo_handlers[i].info_func);
+-        if (old_config_loaded == 0)
+-            config_update_last_saved(confinfo_handlers[i].ci);
++        config_update_last_saved(confinfo_handlers[i].ci);
+     }
+ 
+     // clear any "clear on restart" values
+diff --git a/core/gui.c b/core/gui.c
+index 7116353..84907e8 100644
+--- a/core/gui.c
++++ b/core/gui.c
+@@ -2969,7 +2969,8 @@ void gui_chdk_kbd_process_menu_btn()
+ 
+ //-------------------------------------------------------------------
+ // GUI handler for <ALT> mode
+-gui_handler altGuiHandler = { GUI_MODE_ALT, gui_chdk_draw, gui_chdk_kbd_process, gui_chdk_kbd_process_menu_btn, 0, 0, };
++#include "ultra_ui.h"
++gui_handler altGuiHandler = { GUI_MODE_ALT, ultra_draw, ultra_keys, exit_alt, 0, 0 };
+ 
+ //-------------------------------------------------------------------
+ // Main GUI redraw function, perform common initialisation then calls the redraw handler for the mode
+@@ -3013,7 +3014,7 @@ void gui_redraw()
+     gui_handle_splash(flag_gui_enforce_redraw);
+ 
+     // visible warning if modules missing
+-    gui_draw_no_module_warning();
++    /* Ultra uses only built-in drawing and camera services. */
+ 
+ // DEBUG: uncomment if you want debug values always on top
+ //gui_draw_debug_vals_osd();
+@@ -3081,15 +3082,7 @@ void gui_activate_alt_mode()
+         
+         vid_turn_off_updates();
+ 
+-        // If user menu set to start automatically when <ALT> mode entered 
+-        // then enter user menu mode, unless a script was paused by exiting 
+-        // <ALT> mode when the script was running.
+-	    gui_user_menu_flag = 0;
+-	    if ((conf.user_menu_enable == 2) && !camera_info.state.state_kbd_script_run) {
+-		    gui_menu_init(&user_submenu);
+-		    gui_set_mode(&menuGuiHandler);
+-		    gui_user_menu_flag = 1;
+-	    }
++        ultra_reset();
+         break;
+ 
+     case ALT_MODE_LEAVE:
+diff --git a/core/gui_osd.c b/core/gui_osd.c
+index e5338ab..0541506 100644
+--- a/core/gui_osd.c
++++ b/core/gui_osd.c
+@@ -1341,58 +1341,21 @@ void gui_draw_osd()
+ // GUI handler for normal shooting / playback modes
+ static void gui_default_draw(int force_redraw)
+ {
+-#if CAM_SWIVEL_SCREEN
+-    static int flashlight = 0;
+-
+-    if (conf.flashlight && (camera_info.state.mode&MODE_SCREEN_OPENED) && (camera_info.state.mode&MODE_SCREEN_ROTATED))
+-    {
+-        flashlight = 1;
+-        draw_rectangle(0, 0, camera_screen.width-1, camera_screen.height-1, MAKE_COLOR(COLOR_WHITE, COLOR_WHITE), RECT_BORDER0|DRAW_FILLED);
+-        return;
+-    }
+-    else if (flashlight)
+-    {
+-        flashlight = 0;
+-        gui_set_need_restore();
+-        return;
+-    }
+-#endif
+-
+-    if (half_disp_press) 
++    if (!camera_info.state.mode_rec || !camera_info.state.mode_photo ||
++        canon_menu_active != (int)&canon_menu_active-4 || canon_shoot_menu_active)
+         return;
+-
+-    if (conf.zebra_draw && (canon_menu_active==(int)&canon_menu_active-4))
+-        if (libzebra->gui_osd_draw_zebra((conf.zebra_draw >= 1 && camera_info.state.is_shutter_half_press && camera_info.state.mode_photo)
+-            || (conf.zebra_draw == 2 && camera_info.state.mode_rec)
+-            || (conf.zebra_draw == 3)))
+-		    return; // if zebra drawn, we're done
+-
+-#if !CAM_SHOW_OSD_IN_SHOOT_MENU
+-    if (!(conf.show_osd && (canon_menu_active==(int)&canon_menu_active-4) && (canon_shoot_menu_active==0))) return;
+-#else
+-    if (!(conf.show_osd && (canon_menu_active==(int)&canon_menu_active-4) /*&& (canon_shoot_menu_active==0)*/ )) return;
+-#endif  
+-
+-    gui_draw_osd();
+-
+-#if CAM_DRAW_EXPOSITION
+-    if (camera_info.state.is_shutter_half_press && camera_info.state.mode_rec && camera_info.state.mode_shooting!=MODE_VIDEO_STD && camera_info.state.mode_shooting!=MODE_VIDEO_COMPACT)
+-    {
+-        extern char* shooting_get_tv_str();
+-        extern char* shooting_get_av_str();
+-
+-        strcpy(osd_buf,shooting_get_tv_str());
+-        strcat(osd_buf,"\"  F");
+-        strcat(osd_buf,shooting_get_av_str());
+-        draw_txt_string(22-strlen(osd_buf)/2, 14, osd_buf, user_color(conf.osd_color));
++    if (conf.show_grid_lines) {
++        int w = camera_screen.disp_width, h = camera_screen.height;
++        for (int i = 1; i <= 2; ++i) {
++            draw_vline(camera_screen.disp_left + i*w/3, 0, h, COLOR_GREY_LT);
++            draw_hline(camera_screen.disp_left, i*h/3, w, COLOR_GREY_LT);
++        }
+     }
+-#endif
+-
+-    if (conf.console_show)
+-        console_draw(force_redraw);
++    if (conf.show_clock)
++        gui_osd_draw_clock(camera_screen.disp_left+12, 12, MAKE_COLOR(COLOR_BLACK,COLOR_WHITE), 0);
+ }
+ 
+ //-------------------------------------------------------------------
+ // GUI/KBD handlers - Canon modes (not in CHDK <ALT> mode, menu etc)
+-gui_handler defaultGuiHandler = { GUI_MODE_NONE, gui_default_draw, gui_std_kbd_process, 0, 0, 0 };
++gui_handler defaultGuiHandler = { GUI_MODE_NONE, gui_default_draw, 0, 0, 0, 0 };
+ //-------------------------------------------------------------------
+diff --git a/core/main.c b/core/main.c
+index 6e7d3ad..f89153e 100644
+--- a/core/main.c
++++ b/core/main.c
+@@ -172,26 +172,7 @@ void core_spytask()
+     cam_console_init();
+ #endif
+ 
+-    static char *chdk_dirs[] =
+-    {
+-        "A/CHDK",
+-        "A/CHDK/FONTS",
+-        "A/CHDK/SYMBOLS",
+-        "A/CHDK/SCRIPTS",
+-        "A/CHDK/LANG",
+-        "A/CHDK/BOOKS",
+-        "A/CHDK/MODULES",
+-        "A/CHDK/MODULES/CFG",
+-        "A/CHDK/GRIDS",
+-        "A/CHDK/CURVES",
+-        "A/CHDK/DATA",
+-        "A/CHDK/LOGS",
+-        "A/CHDK/EDGE",
+-    };
+-    for (i = 0; i < (int)(sizeof(chdk_dirs) / sizeof(char*)); i++)
+-        mkdir_if_not_exist(chdk_dirs[i]);
+-
+-    no_modules_flag = stat("A/CHDK/MODULES/FSELECT.FLT",0) ? 1 : 0 ;
++    mkdir_if_not_exist("A/SX60");
+ 
+     // Calculate the value of get_tick_count() when the clock ticks over to the next second
+     // Used to calculate the SubSecondTime value when saving DNG files.
+diff --git a/platform/sx60hs/platform_camera.h b/platform/sx60hs/platform_camera.h
+index 2184bb9..465a32b 100644
+--- a/platform/sx60hs/platform_camera.h
++++ b/platform/sx60hs/platform_camera.h
+@@ -30,9 +30,7 @@
+     #undef  CAM_KEY_PRESS_DELAY
+     #define CAM_KEY_PRESS_DELAY                 60          // delay after a press
+ 
+-    #define CAM_ADJUSTABLE_ALT_BUTTON           1
+-    #define CAM_ALT_BUTTON_NAMES                {  "Playback", "Video", "WiFi"}
+-    #define CAM_ALT_BUTTON_OPTIONS              {  KEY_PLAYBACK,   KEY_VIDEO, KEY_WIFI }
++    /* S/Shortcut maps to KEY_PRINT, the fixed CHDK default. */
+     #define CAM_DRIVE_MODE_FROM_TIMER_MODE      1
+ 
+     // zebra and histo don't currently work, make shortcuts do nothing
