@@ -45,11 +45,11 @@ static void ultra_draw(int force)
     } else {
         for (int i=0; i<2; ++i) {
             int top=y+(2+i)*line;
-            twoColors color=i==ultra_row ? MAKE_COLOR(COLOR_BLUE, COLOR_WHITE) : panel;
-            draw_rectangle(x+6, top, right-6, top+line-1, color, DRAW_FILLED);
-            draw_string(x+12, top+4, labels[i], color);
+            twoColors row_colors=i==ultra_row ? MAKE_COLOR(COLOR_BLUE, COLOR_WHITE) : panel;
+            draw_rectangle(x+6, top, right-6, top+line-1, row_colors, DRAW_FILLED);
+            draw_string(x+12, top+4, labels[i], row_colors);
             draw_string(right-8*FONT_WIDTH, top+4,
-                        (i ? conf.show_clock : conf.show_grid_lines) ? "Si" : "No", color);
+                        (i ? conf.show_clock : conf.show_grid_lines) ? "Si" : "No", row_colors);
         }
         draw_string(x+12, y+4*line+5, "Visibles en modo foto", panel);
         draw_string(x+12, y+5*line+5, "Arriba/abajo   SET Cambiar", panel);

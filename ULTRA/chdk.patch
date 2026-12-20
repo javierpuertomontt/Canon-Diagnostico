@@ -205,6 +205,44 @@ index 6e7d3ad..f89153e 100644
  
      // Calculate the value of get_tick_count() when the clock ticks over to the next second
      // Used to calculate the SubSecondTime value when saving DNG files.
+diff --git a/modules/firmware_crc.c b/modules/firmware_crc.c
+index 7b52184..aa350f3 100644
+--- a/modules/firmware_crc.c
++++ b/modules/firmware_crc.c
+@@ -92,6 +92,11 @@ static void gui_fwc_done(__attribute__ ((unused))unsigned unused)
+     fwc_state = FWC_STATE_DONE;
+ }
+ 
++static void gui_fwc_failed(unsigned btn)
++{
++    fwc_state = FWC_STATE_QUIT; /* Recheck on the next boot. */
++}
++
+ static void gui_fwc_dump_dialog(unsigned btn)
+ {
+     if (btn == MBOX_BTN_OK) {
+@@ -149,7 +154,7 @@ void gui_fwc_draw()
+             break;
+         case FWC_STATE_FAIL:
+             fwc_state = FWC_STATE_DIALOG;
+-            gui_mbox_init(LANG_WARNING, (int)out, MBOX_BTN_OK|MBOX_BTN_CANCEL|MBOX_FUNC_RESTORE, gui_fwc_dump_dialog );
++            gui_mbox_init(LANG_WARNING, (int)"Firmware inesperado. Apague la camara.", MBOX_BTN_OK|MBOX_FUNC_RESTORE, gui_fwc_failed );
+             break;
+         case FWC_STATE_DUMP:
+             draw_progress_bar("Write PRIMARY.BIN",10); // LIES!
+diff --git a/modules/module_load.c b/modules/module_load.c
+index d3aee78..684d6f6 100644
+--- a/modules/module_load.c
++++ b/modules/module_load.c
+@@ -36,7 +36,7 @@ static module_entry modules[MAX_NUM_LOADED_MODULES];
+ //-----------------------------------------------
+ 
+ #define BUFFER_FOR_READ_SIZE    4096
+-#define MODULES_PATH            "A/CHDK/MODULES/"       // Module folder, module files are only loaded from here
++#define MODULES_PATH            "A/SX60/MODULES/"       // Module folder, module files are only loaded from here
+ 
+ // Generate a unique hash of the full module path
+ // Can't use lang_strhash31 as we want case-insensitive hashes here
 diff --git a/platform/sx60hs/platform_camera.h b/platform/sx60hs/platform_camera.h
 index 2184bb9..465a32b 100644
 --- a/platform/sx60hs/platform_camera.h

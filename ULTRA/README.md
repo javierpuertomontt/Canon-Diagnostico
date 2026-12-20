@@ -2,7 +2,7 @@
 
 El paquete se compila para PowerShot SX60 HS GM1.00H. La base es el árbol CHDK 1.6.1 de Anda2012 en cc5012cda189a364418ff5d903bb13256234efe6. La equivalencia con SVN r6355 sigue pendiente de acreditación. El directorio ULTRA contiene las modificaciones distribuidas bajo la GPL. La licencia del árbol original acompaña al paquete.
 
-Desde la raíz del proyecto, clonar la revisión indicada en chdk-src y ejecutar sh ULTRA/build.sh en Ubuntu 22.04 con los paquetes enumerados en el flujo de Actions. El manifiesto cubre el único archivo que se instala, SD/DISKBOOT.BIN. La cámara crea SX60 para sus preferencias. Cada prueba empieza con el manifiesto del artefacto correspondiente a ese commit.
+Desde la raíz del proyecto, clonar la revisión indicada en chdk-src y ejecutar sh ULTRA/build.sh en Ubuntu 22.04 con los paquetes enumerados en el flujo de Actions. El manifiesto cubre los dos archivos que se instalan, DISKBOOT.BIN y SX60/MODULES/FWCRC.FLT. El segundo verifica el firmware en el primer arranque. La cámara guarda sus preferencias en SX60. Cada prueba empieza con el manifiesto del artefacto correspondiente a ese commit.
 
 ## Comprobación en la SX60
 
