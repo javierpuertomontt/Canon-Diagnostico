@@ -10,8 +10,15 @@ enum { DRAW_FILLED=8, FONT_HEIGHT=32, FONT_WIDTH=14 };
 static struct { int disp_left, disp_right, height; } camera_screen={0,639,480};
 int active_bitmap_buffer;
 static struct { struct {int mode_rec,mode_photo;} state; } camera_info={{1,1}};
-static int bv;
-static int shooting_get_bv96(void){return bv;}
+enum {KEY_SHOOT_HALF=17,KEY_SHOOT_FULL};
+static int tick, shots, pressed;
+static int get_tick_count(void){return tick;}
+static long get_exposure_counter(void){return shots;}
+static int shooting_in_progress(void){return pressed!=0;}
+static int shooting_is_flash_ready(void){return 1;}
+static int shooting_get_drive_mode(void){return 0;}
+static void kbd_key_press(int k){pressed=k;}
+static void kbd_key_release(int k){if(pressed==k)pressed=0;}
 static int key, texts, preview;
 static const char *palette[]={"#101318","#303438","#ffffff","#173764","#245992","#60c8ea"};
 
@@ -58,11 +65,14 @@ int main(void)
     assert(texts>0);
     texts=0; ultra_draw(0); assert(texts==0);
     active_bitmap_buffer=1; ultra_draw(0); assert(texts>0);
-    click(KEY_SET); assert(has_reference);
-    bv=144; click(KEY_SET); assert(!strcmp(status_line,"Cambio: +1.50 EV"));
-    active_bitmap_buffer=0; texts=0; ultra_draw(0); assert(texts>0);
-    click(KEY_DOWN); assert(!has_reference);
-    camera_info.state.mode_photo=0; click(KEY_SET); assert(!has_reference);
-    click(KEY_RIGHT); assert(ultra_page);
+    click(KEY_RIGHT); assert(seconds==6);
+    click(KEY_DOWN); click(KEY_LEFT); assert(target==9);
+    click(KEY_SET); assert(phase==HALF_PRESS);
+    interval_poll(); assert(phase==FULL_PRESS);
+    tick=200; interval_poll(); shots++; interval_poll();
+    assert(completed==1 && phase==WAIT_START);
+    tick=5999; interval_poll(); assert(!pressed);
+    tick=6000; interval_poll(); assert(pressed);
+    ultra_cancel(); assert(!pressed && phase==IDLE);
     return 0;
 }

@@ -165,6 +165,21 @@ index e5338ab..5e3e31c 100644
 -gui_handler defaultGuiHandler = { GUI_MODE_NONE, gui_default_draw, gui_std_kbd_process, 0, 0, 0 };
 +gui_handler defaultGuiHandler = { GUI_MODE_NONE, 0, 0, 0, 0, 0 };
  //-------------------------------------------------------------------
+diff --git a/core/kbd_process.c b/core/kbd_process.c
+index b6492ae..2876b75 100644
+--- a/core/kbd_process.c
++++ b/core/kbd_process.c
+@@ -69,8 +69,10 @@ void enter_alt(int script_mode)
+     gui_set_alt_mode_state(script_mode ? ALT_MODE_ENTER_SCRIPT : ALT_MODE_ENTER);
+ }
+ 
++extern void ultra_cancel(void);
+ void exit_alt()
+ {
++    ultra_cancel();
+     kbd_blocked = 0;
+     gui_set_alt_mode_state(ALT_MODE_LEAVE);
+ }
 diff --git a/core/main.c b/core/main.c
 index 6e7d3ad..f89153e 100644
 --- a/core/main.c
