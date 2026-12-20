@@ -1,4 +1,16 @@
-# Canon Diagnostico v2.2.1 + SX60 Ultra v0.1
+# SX60 Ultra — Canon PowerShot SX60 HS
+
+## Proyecto vigente — SX60 Ultra V1.0
+
+La dirección actual es una distribución propia y compilada a partir de CHDK para SX60 HS GM1.00H, con interfaz gráfica nueva en español y acceso directo mediante un botón físico. El producto final será la única distribución adicional instalada en la SD, con una estructura mínima y sin mantener la interfaz clásica de CHDK como opción paralela.
+
+**[CONTEXTO_SX60_ULTRA_CODEX.md](CONTEXTO_SX60_ULTRA_CODEX.md)** es el encargo vigente para continuar el desarrollo desde Codex local en Windows. La investigación de integración en FUNC./SET y las pruebas N0.2–N0.4 quedan abandonadas. No instalar los paquetes históricos como si fueran la nueva versión.
+
+---
+
+## Historial de diagnóstico y prototipos
+
+Lo que sigue se conserva como antecedente técnico. Estas instrucciones corresponden a las etapas anteriores, no al objetivo V1.0.
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
