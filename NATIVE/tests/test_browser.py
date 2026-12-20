@@ -33,14 +33,16 @@ with sync_playwright() as p:
         assert z.read('PRUEBA/CHDK/CCHDK4.CFG')==cfg(2,b'A/CHDK/SCRIPTS/SX60FUNC.LUA')
         assert z.read('PRUEBA/CHDK/SCRIPTS/SX60FUNC.LUA')==Path('NATIVE/SX60FUNC.LUA').read_bytes()
         guide=z.read('LEEME.txt').decode('utf-8-sig')
-        assert all(v in guide for v in ['FUNC./SET','CCHDK4.CFG','UFN001.LOG','SX60FUNC.LUA','Error tarjeta memoria','RESPALDO-PC'])
+        assert all(v in guide for v in ['FUNC./SET','CCHDK4.CFG','UF4001.LOG','SX60FUNC.LUA','Error tarjeta memoria','RESPALDO-PC'])
     select(cfg()[:-2]);page.wait_for_selector('#cfgMsg.error')
     assert page.locator('#download').is_disabled()
-    hdr='SX60HS GM1.00H FUNC N0.3 CHDK 1.6.1-6355\nms,state,pending,item,row,group,option,keys,mode,general,format,size,quality\n'
+    hdr='SX60HS FUNC N0.4\nSTAGE START\nSTAGE TRACE\nms,state,pending,item,row,group,option,keys,mode,general,format,size,quality\n'
     log=hdr+''.join(f'{i*50},0,1,3,2,6,2,{k},32773,0,1,0,2\n' for i,k in enumerate([1,0,2,0,16,0,1]))+'END count=7 reason=time\n'
-    page.locator('#log').set_input_files({'name':'UFN001.LOG','mimeType':'text/plain','buffer':log.encode()})
+    page.locator('#log').set_input_files({'name':'UF4001.LOG','mimeType':'text/plain','buffer':log.encode()})
     page.wait_for_selector('#logMsg.ok')
     print(page.locator('#logMsg').inner_text())
+    page.locator('#log').set_input_files({'name':'UF4001.LOG','mimeType':'text/plain','buffer':b'SX60HS FUNC N0.4\nSTAGE START\nEND count=0 reason=identity'})
+    page.wait_for_function("document.getElementById('logMsg').textContent.includes('identity')")
     for w in (1440,820,390,320):
         page.set_viewport_size({'width':w,'height':820})
         assert page.evaluate('document.documentElement.scrollWidth')<=w

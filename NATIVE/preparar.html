@@ -59,7 +59,7 @@ footer{font-size:13px;color:#47606a;margin-bottom:26px}
 <h3>Copia solo dos archivos a la SD</h3>
 <p>En Windows, extrae el ZIP en el notebook. Guarda <code>RESPALDO-PC</code> allí. Entra en <code>PRUEBA</code> y copia estos archivos en orden a las mismas rutas de tu SD.</p>
 <ol>
-<li><code>CHDK/SCRIPTS/SX60FUNC.LUA</code><br>Si ya existe, detente para conservarlo.</li>
+<li><code>CHDK/SCRIPTS/SX60FUNC.LUA</code><br>Si ya instalaste la prueba N0.3, reemplaza solo ese script por N0.4. Si es un archivo distinto que quieras conservar, respáldalo antes.</li>
 <li><code>CHDK/CCHDK4.CFG</code><br>Reemplaza solo ese archivo después de comprobar que guardaste el original en el notebook.</li>
 </ol>
 <p class="note">Deja intactos <code>DISKBOOT.BIN</code>, las carpetas y los demás archivos. No copies el ZIP completo. Expulsa la SD y devuelve la pestaña a LOCK para el arranque automático de CHDK.</p>
@@ -78,22 +78,22 @@ footer{font-size:13px;color:#47606a;margin-bottom:26px}
 <li>Anota el tamaño inicial. Prueba <kbd>→</kbd> una vez. Si cambia, vuelve con <kbd>←</kbd> y comprueba que el valor original quede seleccionado. Si no ves esa fila, omite este paso.</li>
 <li>Pulsa <kbd>FUNC./SET</kbd> para cerrar el panel con el valor original. Si lo deseas, gira el dial de P a M y vuelve a P tras dos segundos.</li>
 </ol>
-<p><b>Al terminar, deja la cámara quieta hasta que pasen 70 segundos desde ON/OFF.</b> No uses el disparador, MENU ni el botón de vídeo. Si omitiste los pasos, espera el mismo tiempo antes de apagar.</p>
+<p><b>Al terminar, deja la cámara quieta hasta que pasen 90 segundos desde ON/OFF.</b> No uses el disparador, MENU ni el botón de vídeo. Si omitiste los pasos, espera el mismo tiempo antes de apagar.</p>
 </article>
 <article class="guide">
 <div id="restore">
 <div class="step">03 &nbsp; Notebook · Al terminar</div>
 <h2>Recupera tus ajustes</h2>
-<p>Espera a que termine la escritura, apaga la cámara y retira la SD. Desbloquéala en el lector. Busca <code>UFN001.LOG</code> o el siguiente número en la raíz de la tarjeta y cópialo al notebook.</p>
+<p>Espera a que termine la escritura, apaga la cámara y retira la SD. Desbloquéala en el lector. Busca <code>UF4001.LOG</code> o el siguiente número en la raíz de la tarjeta y cópialo al notebook.</p>
 <p><b>Aunque falte el registro,</b> restaura el <code>CCHDK4.CFG</code> de <code>RESPALDO-PC</code> en <code>CHDK</code> y elimina solo el <code>SX60FUNC.LUA</code> que agregaste. Expulsa la SD y vuelve a LOCK. CHDK intenta desactivar el arranque único al iniciar. El script puede quedar seleccionado hasta restaurar la copia.</p>
-<p class="note">Para revisar el resultado, comparte solo el .LOG nuevo. Un .TMP indica un intento incompleto. Si solo hay un .TMP o no hay archivo, anota el aviso exacto de la pantalla. No compartas el ZIP, la configuración ni la ROM.</p>
+<p class="note">Para revisar el resultado, comparte solo el .LOG nuevo. La N0.4 guarda el registro desde el arranque. Compártelo aunque esté incompleto o sea pequeño. Si no hay archivo, anota el aviso exacto de la pantalla. No compartas el ZIP, la configuración ni la ROM.</p>
 </div>
 <input hidden type="file" id="log" accept=".log,.LOG">
 <button id="inspect">Revisar .LOG en este equipo</button>
 <p role="status" id="logMsg" class="status">Opcional. Cuenta las teclas detectadas y los modos observados.</p>
 </article>
 </div></div>
-<footer>N0.3 &nbsp; · &nbsp; Uso local y sin conexión &nbsp; · &nbsp; Solo para el modelo y la versión indicados. Sin instalación de firmware.</footer>
+<footer>N0.4 &nbsp; · &nbsp; Uso local y sin conexión &nbsp; · &nbsp; Solo para el modelo y la versión indicados. Sin instalación de firmware.</footer>
 </main>
 <script>
 /*KIT_SOURCE*/
@@ -102,7 +102,7 @@ function message(id,text,state=''){
   const e=el(id);e.textContent=text;e.className='status '+state;
 }
 function guide(){
-  const paragraphs=['SX60 Ultra N0.3 | PowerShot SX60 HS 1.00H | CHDK 1.6.1-6355'];
+  const paragraphs=['SX60 Ultra N0.4 | PowerShot SX60 HS 1.00H | CHDK 1.6.1-6355'];
   for(const id of ['warning','how','copy','shoot','restore']){
     const e=el(id),parts=e.querySelectorAll('h2,h3,p,li');
     const txt=x=>x.innerText.trim().replace(/\n+/g,' ');
@@ -129,9 +129,9 @@ el('cfg').onchange=async e=>{
 el('download').onclick=()=>{
   if(!pack)return;
   const url=URL.createObjectURL(new Blob([pack],{type:'application/zip'}));
-  const a=document.createElement('a');a.href=url;a.download='SX60_FUNC_N03.zip';document.body.append(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=url;a.download='SX60_FUNC_N04.zip';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
-  el('zipMsg').textContent='Busca SX60_FUNC_N03.zip en Descargas y extrae su contenido en una carpeta nueva del notebook.';
+  el('zipMsg').textContent='Busca SX60_FUNC_N04.zip en Descargas y extrae su contenido en una carpeta nueva del notebook.';
 };
 el('log').onchange=async e=>{
   try{
@@ -140,7 +140,7 @@ el('log').onchange=async e=>{
     const d=inspectLog(await f.text());
     const summary=d.rows+' cambios. Pulsaciones de SET · '+d.set+' / verticales · '+d.vertical+' / horizontales · '+d.horizontal+'. Modos observados · '+(d.modes.join(', ')||'ninguno')+'. ';
     const full=d.reason==='time' && d.set>=2 && d.vertical && d.horizontal;
-    message('logMsg',summary+(full?'Hay datos de ambos ejes. Falta contrastar las filas con la pantalla.':'La secuencia puede estar incompleta. Conserva el registro para revisarlo.'),full?'ok':'');
+    message('logMsg',summary+(full?'Hay datos de ambos ejes. Falta contrastarlos con la pantalla.':'La secuencia puede estar incompleta. Etapa: '+(d.status||'sin datos')+'. Motivo: '+d.reason+'. '+d.detail+' Conserva el registro para revisarlo.'),full?'ok':'');
   }catch(err){message('logMsg',err.message,'error')}
 };
 </script>

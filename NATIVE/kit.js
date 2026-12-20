@@ -77,7 +77,7 @@ function zip(files) {
 }
 function makeKit(original,lua,guide){
   const cfg=prepare(original);
-  check(lua.startsWith('--[[') && lua.includes('@title SX60 FUNC N0.3'),'Falta el script en este HTML. Descarga la versión completa.');
+  check(lua.startsWith('--[[') && lua.includes('@title SX60 FUNC N0.4'),'Falta el script en este HTML. Descarga la versión completa.');
   return zip([['RESPALDO-PC/CCHDK4.CFG',original],
     ['PRUEBA/CHDK/SCRIPTS/SX60FUNC.LUA',encoder.encode(lua)],
     ['PRUEBA/CHDK/CCHDK4.CFG',cfg],
@@ -86,13 +86,26 @@ function makeKit(original,lua,guide){
 function inspectLog(raw){
   const bad='El registro está incompleto o tiene otro formato. Conserva el original para revisarlo.';
   const lines=raw.trim().split(/\r?\n/);
-  check(lines.shift()==='SX60HS GM1.00H FUNC N0.3 CHDK 1.6.1-6355',bad);
-  check(lines.shift()==='ms,state,pending,item,row,group,option,keys,mode,general,format,size,quality',bad);
-  const end=/^END count=(\d+) reason=(time|context|battery|read|limit|full)$/.exec(lines.pop());
-  check(end && +end[1]===lines.length && lines.length<=160,bad);
+  const first=lines.shift();
+  const legacy=first==='SX60HS GM1.00H FUNC N0.3 CHDK 1.6.1-6355';
+  check(legacy || first==='SX60HS FUNC N0.4',bad);
+  const header='ms,state,pending,item,row,group,option,keys,mode,general,format,size,quality';
+  let status='';
+  if(!legacy){
+    const stage=lines.filter(l=>l.startsWith('STAGE '));
+    status=stage.pop()||'';
+  }
+  const end=/^END count=(\d+) reason=([a-z_]+)$/.exec(lines[lines.length-1]);
+  if(end)lines.pop();
+  const details=lines.filter(l=>l.startsWith('DETAIL '));
+  const index=lines.indexOf(header);
+  const records=index>=0?lines.slice(index+1).filter(l=>!l.startsWith('DETAIL ')):[];
+  check(!legacy || (index===0 && end),bad);
+  check(records.length<=160 && (!end || +end[1]===records.length),bad);
+  const reason=end?end[2]:'incomplete';
   let before=0,set=0,vertical=0,horizontal=0,prevMs=-1;
   const modes=new Set();
-  for(const line of lines){
+  for(const line of records){
     check(/^\d+(,-?\d+){12}$/.test(line),bad);
     const a=line.split(',').map(Number),k=a[7],edge=k&~before;
     check(a.every(Number.isSafeInteger) && k>=0 && k<=63 && a[0]>=prevMs,bad);
@@ -102,6 +115,6 @@ function inspectLog(raw){
     modes.add(({32773:'P',32772:'Tv',32771:'Av',32770:'M',32768:'AUTO'})[a[8]]||'otro');
     before=k; prevMs=a[0];
   }
-  return {set,vertical,horizontal,modes:[...modes],reason:end[2],rows:lines.length};
+  return {set,vertical,horizontal,modes:[...modes],reason,rows:records.length,status,detail:details.pop()||''};
 }
 if(typeof module!=='undefined') module.exports={prepare,makeKit,inspectLog,crc32};

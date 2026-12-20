@@ -2,11 +2,11 @@
 
 Herramienta local para Canon PowerShot SX60 HS, firmware Canon 1.00H (100h). Usa CHDK 1.6.1 como dependencia, no reemplaza firmware ni modifica ajustes de captura. No incluye CHDK binario ni firmware Canon. La cámara no necesita Internet. No hay telemetría.
 
-## SX60 Ultra N0.3 · FUNC./SET en la vista de disparo
+## SX60 Ultra N0.4 · FUNC./SET en la vista de disparo
 
 El objetivo es elegir nuevos modos y ajustes de calidad desde el panel rápido de Canon. Se mantiene la vista en vivo, con categorías a la izquierda, opciones abajo y ayuda para el dial de modos. MENU y la estrella quedan fuera del flujo. El acceso habitual prescindirá de ALT y del lanzamiento manual de scripts.
 
-[Investigación del panel FUNC.](NATIVE/README.md) · Fase experimental. El código de diagnóstico observa estados y las pruebas de escritorio simulan avisos de la rueda. Todavía no hay opciones nuevas en la cámara. El artefacto independiente **SX60-FUNC-N03-Preparador** de Actions permite preparar una sesión de prueba de 45 segundos con CHDK 1.6.1 r6355. Requiere respaldo y una SD que acepte fotos sin errores. El paquete v0.1 sigue siendo el prototipo anterior.
+[Investigación del panel FUNC.](NATIVE/README.md) · Fase experimental. El código de diagnóstico observa estados y las pruebas de escritorio simulan avisos de la rueda. Todavía no hay opciones nuevas en la cámara. El artefacto independiente **SX60-FUNC-N04-Preparador** de Actions permite preparar una sesión de prueba de 45 segundos con CHDK 1.6.1 r6355. Requiere respaldo y una SD que acepte fotos sin errores. El paquete v0.1 sigue siendo el prototipo anterior.
 
 ## SX60 Ultra v0.1 (prototipo Lua anterior)
 

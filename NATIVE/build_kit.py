@@ -11,6 +11,6 @@ def build():
         raise ValueError('Unexpected source delimiter')
     return html.replace('/*KIT_SOURCE*/', js+'\nconst LUA='+json.dumps(lua).replace('<',r'\u003c')+';')
 if __name__=='__main__':
-    if len(sys.argv)!=2 or Path(sys.argv[1]).name!='SX60_FUNC_Prueba_N03.html':
-        raise SystemExit('Use: python3 NATIVE/build_kit.py SX60_FUNC_Prueba_N03.html')
+    if len(sys.argv)!=2 or Path(sys.argv[1]).name!='SX60_FUNC_Prueba_N04.html':
+        raise SystemExit('Use: python3 NATIVE/build_kit.py SX60_FUNC_Prueba_N04.html')
     Path(sys.argv[1]).write_bytes(build().encode('utf-8'))
